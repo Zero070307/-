@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>📚 墨鱼画室管理系统</title>
+<title>墨鱼画室管理系统</title>
 <style>
 /* ===== Reset & Base ===== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -317,69 +317,298 @@ tbody tr:last-child td { border-bottom: none; }
   .history-card-body tbody td { font-size: .75rem; padding: 8px 10px; }
 }
 </style>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #eef1fa;
+  --surface: #ffffff;
+  --soft: #f3f5fc;
+  --text: #192441;
+  --text-muted: #495573;
+  --primary: #39499c;
+  --primary-light: #e7eafe;
+  --on-primary: #ffffff;
+  --border: #d8def0;
+  --control-border: #7886ab;
+  --danger: #982d3c;
+  --danger-wash: #fbecef;
+  --warning: #704619;
+  --warning-wash: #f9eedc;
+  --success: #39499c;
+  --page-blue: #cfddfa;
+  --page-violet: #e4d7f9;
+  --glass-fill: rgb(248 250 255 / 78%);
+  --glass-rim: rgb(255 255 255 / 85%);
+  --glass-shadow: 0 8px 26px #24316619;
+  --scrim: rgb(28 33 59 / 34%);
+  --radius: 15px;
+  --shadow: none;
+  --shadow-lg: 0 16px 56px #17234e38;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12182b;
+    --surface: #1c253d;
+    --soft: #242e48;
+    --text: #f1f3ff;
+    --text-muted: #bdc8e7;
+    --primary: #b8c6ff;
+    --primary-light: #303b63;
+    --on-primary: #19234d;
+    --border: #3c4868;
+    --control-border: #8290b6;
+    --danger: #ffb2bb;
+    --danger-wash: #442830;
+    --warning: #f1ca90;
+    --warning-wash: #433629;
+    --success: #b8c6ff;
+    --page-blue: #27365e;
+    --page-violet: #35234f;
+    --glass-fill: rgb(25 33 55 / 79%);
+    --glass-rim: rgb(188 203 255 / 28%);
+    --glass-shadow: 0 8px 26px #090e2370;
+    --scrim: rgb(6 10 25 / 46%);
+  }
+}
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 13% 0%, var(--page-blue), transparent 47%),
+              radial-gradient(ellipse at 96% 10%, var(--page-violet), transparent 46%), var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 1rem;
+}
+[hidden] { display:none !important; }
+[data-cloud-preview="readonly"] [data-write],
+[data-cloud-preview="readonly"] .action-btns,
+[data-cloud-preview="readonly"] button[aria-label="删除签到记录"] { display: none !important; }
+#cloudLoginForm { margin-block-start: 16px; }
+button, input, select { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.app-header {
+  inline-size: calc(100% - 2 * clamp(12px, 3.6vw, 48px));
+  max-inline-size: 1184px; margin: 0 auto 10px;
+  padding: 11px clamp(12px, 2vw, 22px);
+  gap: 10px; position: sticky; top: max(8px, env(safe-area-inset-top));
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--glass-shadow);
+}
+body { padding-block-start: max(8px, env(safe-area-inset-top)); }
+.studio-brand { display: flex; gap: 12px; align-items: center; min-inline-size: 0; }
+.studio-mark {
+  display: grid; place-items: center; flex: 0 0 45px; block-size: 45px;
+  border-radius: 11px 15px 12px 16px;
+  background: var(--primary); color: var(--on-primary); font: 700 1.45rem/1 KaiTi, STKaiti, serif;
+}
+.brand-name { font-weight: 750; }
+#cloudStatus { font-size: .875rem; color: var(--text-muted); }
+#cloudStatus[data-type="error"], #passwordError { color: var(--danger); }
+.header-actions { position: relative; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.more-actions {
+  position: absolute; inset-block-start: calc(100% + 8px); inset-inline-end: 0; z-index: 5;
+  display: grid; gap: 6px; inline-size: max-content; min-inline-size: 156px; padding: 8px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg);
+}
+.more-actions .btn { justify-content: flex-start; }
+.more-actions .btn-outline { background: transparent; border-color: transparent; }
+.more-actions .btn-outline:hover { background: var(--soft); }
+.container { max-inline-size: 1280px; padding: 0 clamp(14px, 4vw, 48px) 40px; }
+.tabs { margin-block-end: 20px; padding: 0; background: none; border-bottom: 1px solid var(--border); border-radius: 0; gap: clamp(0px, 3vw, 20px); }
+.tabs .tab-btn {
+  flex: 0 1 auto; min-height: 48px; padding: 8px clamp(7px, 2vw, 16px); font-size: .9375rem;
+  border-radius: 0; border-bottom: 3px solid transparent; color: var(--text-muted); white-space: normal;
+}
+.tabs .tab-btn.active { color: var(--primary); background: none; border-bottom-color: var(--primary); box-shadow: none; }
+.tabs .tab-btn:hover { background: var(--soft); }
+.studio-ledger {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px;
+  padding: clamp(16px, 4vw, 30px); margin-block-end: 22px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  border-inline-start: 5px solid var(--primary);
+}
+.ledger-heading h1 { font-size: clamp(1.625rem, 4vw, 2.5rem); line-height: 1.2; margin-block-end: 6px; }
+.ledger-heading p, .stat-label { color: var(--text-muted); font-size: .9375rem; }
+.stats-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 0; gap: 0; }
+.stat-card { display: block; padding: 4px clamp(8px, 2.5vw, 24px); background: transparent; border-radius: 0; border-inline-start: 1px solid var(--border); }
+.stat-value { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.stat-low .stat-value { color: var(--warning); }
+.toolbar { flex-direction: row; gap: 8px; align-items: center; margin-bottom: 14px; }
+.search-box { min-inline-size: 13rem; }
+.search-box input { padding: 10px 13px; }
+.search-box input, .filter-select, .form-group input, .form-group select {
+  min-block-size: 44px; color: var(--text); background: var(--surface); border: 1px solid var(--control-border);
+  font-size: 1rem; border-radius: 10px;
+}
+input::placeholder { color: var(--text-muted); opacity: 1; }
+.filter-select { min-inline-size: 0; }
+.filter-check { min-block-size: 44px; display: inline-flex; align-items: center; gap: 7px; padding-inline: 7px; }
+.filter-check input, .batch-check { accent-color: var(--primary); }
+.btn, .modal-close, .history-sub-tab, .archive-sub-tab {
+  min-block-size: 44px; min-inline-size: 44px; width: auto;
+  padding: 7px 13px; font-size: .9375rem; border-radius: 10px; justify-content: center; white-space: normal;
+}
+.btn-primary, .btn-success { color: var(--on-primary); background: var(--primary); }
+.btn-primary:hover, .btn-success:hover { background: var(--primary); filter: brightness(.91); box-shadow: none; }
+.btn-outline, .modal-close { color: var(--text); background: var(--surface); border: 1px solid var(--control-border); }
+.btn-outline:hover, .modal-close:hover { color: var(--primary); background: var(--soft); }
+.btn-danger, .btn-danger:hover { color: var(--danger); background: var(--danger-wash); }
+.btn-warning, .btn-warning:hover { color: var(--warning); background: var(--warning-wash); }
+button:disabled { opacity: .62; cursor: not-allowed; }
+.table-wrapper, .history-student-card { border: 1px solid var(--border); }
+table { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+thead th, .history-card-body thead th { background: var(--soft); color: var(--text-muted); }
+tbody td, thead th { padding: 12px; border-color: var(--border); }
+tbody td, .history-card-body tbody td { font-size: .9375rem; }
+tbody tr:hover, .history-card-header:hover { background: var(--soft); }
+.badge { font-size: .875rem; margin-block: 2px; }
+.badge-blue, .badge-green { background: var(--primary-light); color: var(--primary); }
+.badge-orange, .hours-low { background: var(--warning-wash); color: var(--warning); }
+.empty-state { padding: 36px 16px; }
+.empty-icon { display: none; }
+.history-card-header { text-align: start; }
+button.history-card-header { width: 100%; border: 0; color: var(--text); background: var(--surface); font: inherit; }
+button.history-card-header:hover { background: var(--soft); }
+.history-card-meta { white-space: normal; }
+.archive-sub-tab.active, .history-sub-tab.active { background: var(--primary) !important; color: var(--on-primary) !important; }
+.modal-overlay { background: var(--scrim); backdrop-filter: none; padding: 12px; }
+.modal { width: min(100%, 620px); max-block-size: min(90dvh, 760px); box-shadow: var(--shadow-lg); }
+.modal-header, .modal-footer { gap: 8px; }
+.modal-header h2 { font-size: 1.15rem; }
+.modal-body { overflow-wrap: anywhere; }
+.modal-footer { flex-wrap: wrap; }
+.signin-student-info { background: var(--soft); }
+.signin-hint { background: var(--warning-wash); color: var(--warning); }
+#passwordOverlay {
+  background: radial-gradient(ellipse at 20% 16%, var(--page-blue), transparent 57%),
+              radial-gradient(ellipse at 80% 77%, var(--page-violet), transparent 58%), var(--bg);
+  z-index: 999;
+}
+.preview-welcome { border: 1px solid var(--border); }
+.preview-welcome .modal-header { position: static; }
+.welcome-note { margin-block-start: 10px; color: var(--text-muted); }
+.toast-container { top: auto; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 1100; }
+.toast { color: var(--text); background: var(--surface); border: 1px solid var(--control-border); }
+.toast-error { border-color: var(--danger); color: var(--danger); }
+.toast-success { border-color: var(--primary); }
+#batchStudentList input[type=checkbox] { width: 24px !important; height: 24px !important; }
+.batch-toggle { min-inline-size: 44px; min-block-size: 44px; display: inline-grid; place-items: center; }
+
+/* Blur the floating control surfaces. The solid backgrounds above are the fallback. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+    .app-header, .more-actions, .modal {
+      background: var(--glass-fill);
+      -webkit-backdrop-filter: blur(24px) saturate(1.25);
+      backdrop-filter: blur(24px) saturate(1.25);
+      border: 1px solid var(--glass-rim);
+    }
+    .modal-header { background: transparent; position: static; }
+  }
+}
+@media (prefers-contrast: more) {
+  .app-header, .more-actions, .modal, .table-wrapper { border-color: var(--control-border); }
+}
+
+@media (max-width: 760px) {
+  .app-header { flex-wrap: wrap; align-items: flex-start; }
+  .studio-ledger { grid-template-columns: minmax(0,1fr); gap: 12px; margin-block-end: 14px; }
+  .stat-card:first-child { border-inline-start: 0; padding-inline-start: 0; }
+  .toolbar .search-box { flex: 1 1 100%; min-inline-size: 0; }
+  .toolbar .filter-select { flex: 1 1 8rem; width: auto; max-inline-size: 100%; }
+  #studentsTableWrapper:has(table) { background: transparent; border: 0; overflow: visible; }
+  #studentsTableWrapper table, #studentsTableWrapper tbody { display: block; }
+  #studentsTableWrapper thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  #studentsTableWrapper tbody tr {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 7px 9px;
+    padding: 13px 14px; margin-block-end: 10px; border: 1px solid var(--border);
+    border-radius: var(--radius); background: var(--surface);
+  }
+  #studentsTableWrapper tbody td { padding: 0; border: 0; }
+  #studentsTableWrapper tbody td:nth-child(2) { grid-column: 1; grid-row: 1; font-size: 1.125rem; }
+  #studentsTableWrapper tbody td:nth-child(1) { grid-column: 2; grid-row: 1; text-align: end; }
+  #studentsTableWrapper tbody td:nth-child(3) { grid-column: 2; grid-row: 2; text-align: end; }
+  #studentsTableWrapper tbody td:nth-child(4), #studentsTableWrapper tbody td:nth-child(6) { grid-column: 1 / -1; }
+  #studentsTableWrapper tbody td:nth-child(5) { grid-column: 1; grid-row: 2; }
+  .action-btns { margin-top: 4px; }
+  .action-btns .btn { flex: 1 1 auto; padding-inline: 8px; }
+  .modal-body, .history-card-body { overflow-x: auto; }
+  .history-card-body td, .history-card-body th, #batchStudentList td, #batchStudentList th { padding: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
 </head>
 <body>
 
 <!-- ===== Header ===== -->
 <header class="app-header">
-  <div><h1>📚 墨鱼画室管理系统</h1><div id="cloudStatus" style="font-size:.72rem;opacity:.86">等待登录</div></div>
+  <div class="studio-brand"><span class="studio-mark" aria-hidden="true">墨</span><div><p class="brand-name">墨鱼画室</p><div id="cloudStatus" role="status">等待登录</div></div></div>
   <div class="header-actions">
-    <button class="btn btn-outline" onclick="exportData()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)">📥 导出</button>
-    <button class="btn btn-outline" onclick="document.getElementById('importFile').click()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)">📤 导入</button>
-    <button class="btn btn-outline" onclick="openRecoveryModal()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)">🕘 数据恢复</button>
-    <button class="btn btn-outline" onclick="openModal('helpModal')" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)">？说明</button>
-    <button class="btn btn-outline" onclick="logoutCloud()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)">退出</button>
+    <button class="btn btn-outline" id="moreButton" aria-expanded="false" aria-controls="moreActions" onclick="toggleMore()">更多</button>
+    <div id="moreActions" class="more-actions" hidden>
+      <button class="btn btn-outline" onclick="toggleMore(false); exportData()">导出</button>
+      <button class="btn btn-outline" data-write onclick="toggleMore(false); document.getElementById('importFile').click()">导入</button>
+      <button class="btn btn-outline" onclick="openRecoveryModal()">数据恢复</button>
+      <button class="btn btn-outline" onclick="openModal('helpModal')">使用说明</button>
+      <button class="btn btn-danger" onclick="toggleMore(false); logoutCloud()">退出</button>
+    </div>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-    <button class="btn btn-success" onclick="openAddStudentModal()">＋ 添加学员</button>
+    <button class="btn btn-primary" data-write onclick="openAddStudentModal()">添加学员</button>
   </div>
 </header>
 
-<div class="container">
+<main class="container">
+  <nav class="tabs" aria-label="画室管理">
+    <button class="tab-btn active" aria-current="page" onclick="switchTab('students')">学员管理</button>
+    <button class="tab-btn" onclick="switchTab('history')">签到记录</button>
+    <button class="tab-btn" onclick="switchTab('archive')">学员档案</button>
+  </nav>
+  <section class="studio-ledger" aria-label="画室概览">
+  <div class="ledger-heading">
+    <h1 id="pageHeading" tabindex="-1">学员管理</h1>
+    <p id="pageDescription">查看班级和剩余课时，完成日常签到。</p>
+  </div>
   <!-- ===== Stats ===== -->
   <div class="stats-row">
     <div class="stat-card">
-      <div class="stat-icon blue">👥</div>
       <div><div class="stat-value" id="statTotal">0</div><div class="stat-label">学员总数</div></div>
     </div>
     <div class="stat-card">
-      <div class="stat-icon red">📌</div>
       <div><div class="stat-value" id="statClasses">0</div><div class="stat-label">班级数量</div></div>
     </div>
+    <div class="stat-card stat-low"><div><div class="stat-value" id="statLow">0</div><div class="stat-label">课时不足</div></div></div>
   </div>
-
-  <!-- ===== Tabs ===== -->
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('students')">🎓 学员管理</button>
-    <button class="tab-btn" onclick="switchTab('history')">📋 签到记录</button>
-    <button class="tab-btn" onclick="switchTab('archive')">📂 学员档案</button>
-  </div>
+  </section>
 
   <!-- ===== Toolbar (Students Tab) ===== -->
   <div class="toolbar" id="toolbarStudents">
     <div class="search-box">
-      <span class="search-icon">🔍</span>
-      <input type="text" id="searchInput" placeholder="搜索姓名、电话、课程…" oninput="renderStudents()">
+      <input type="search" id="searchInput" aria-label="搜索学员" placeholder="搜索姓名、电话、班级或课程" oninput="renderStudents()">
     </div>
-    <select class="filter-select" id="filterClass" onchange="renderStudents()">
+    <select class="filter-select" id="filterClass" aria-label="筛选班级" onchange="renderStudents()">
       <option value="">📂 全部班级</option>
     </select>
-    <select class="filter-select" id="filterCourse" onchange="renderStudents()">
+    <select class="filter-select" id="filterCourse" aria-label="筛选课程" onchange="renderStudents()">
       <option value="">📖 全部课程类别</option>
     </select>
-    <button class="btn btn-success" onclick="openBatchSigninModal()">🚀 一键签到</button>
+    <select class="filter-select" id="studentSort" aria-label="学员排序" onchange="renderStudents()">
+      <option value="created-desc">最近添加</option><option value="name-asc">按姓名</option>
+      <option value="hours-asc">课时从少到多</option><option value="class-asc">按班级</option>
+    </select>
+    <label class="filter-check"><input type="checkbox" id="lowOnly" onchange="renderStudents()">只看低课时</label>
+    <button class="btn btn-outline" data-write onclick="openBatchSigninModal()">一键签到</button>
   </div>
 
   <!-- ===== Toolbar (History Tab) ===== -->
   <div class="toolbar" id="toolbarHistory" style="display: none;">
     <div class="search-box">
-      <span class="search-icon">🔍</span>
-      <input type="text" id="searchHistory" placeholder="搜索学员姓名…" oninput="renderHistory()">
+      <input type="search" id="searchHistory" aria-label="搜索签到记录" placeholder="搜索学员姓名" oninput="renderHistory()">
     </div>
-    <select class="filter-select" id="filterHistoryClass" onchange="renderHistory()">
+    <select class="filter-select" id="filterHistoryClass" aria-label="筛选签到班级" onchange="renderHistory()">
       <option value="">📂 全部班级</option>
     </select>
-    <button class="btn btn-warning btn-sm" onclick="openArchiveModal()">📦 一键结课</button>
-    <button class="btn btn-danger btn-sm" onclick="clearHistory()">🗑️ 清空记录</button>
+    <button class="btn btn-outline" data-write onclick="openArchiveModal()">一键结课</button>
+    <button class="btn btn-danger" data-write onclick="clearHistory()">清空记录</button>
   </div>
 
   <!-- ===== Archive Filter Bar ===== -->
@@ -390,7 +619,7 @@ tbody tr:last-child td { border-bottom: none; }
     <div class="empty-state">
       <div class="empty-icon">📭</div>
       <p>还没有添加学员</p>
-      <button class="btn btn-primary" style="margin-top:12px" onclick="openAddStudentModal()">＋ 添加第一个学员</button>
+      <button class="btn btn-primary" data-write style="margin-top:12px" onclick="openAddStudentModal()">＋ 添加第一个学员</button>
     </div>
   </div>
 
@@ -412,7 +641,7 @@ tbody tr:last-child td { border-bottom: none; }
       <p>暂无学员档案</p>
     </div>
   </div>
-</div>
+</main>
 
 <!-- ===== Student Form Modal ===== -->
 <div class="modal-overlay" id="studentModal">
@@ -457,7 +686,7 @@ tbody tr:last-child td { border-bottom: none; }
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('studentModal')">取消</button>
-      <button class="btn btn-primary" onclick="saveStudent()">💾 保存</button>
+      <button class="btn btn-primary" onclick="saveStudent()">保存</button>
     </div>
   </div>
 </div>
@@ -493,7 +722,7 @@ tbody tr:last-child td { border-bottom: none; }
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('signinModal')">取消</button>
-      <button class="btn btn-success" onclick="confirmSignin()">✅ 确认签到（-1课时）</button>
+      <button class="btn btn-primary" onclick="confirmSignin()">确认签到</button>
     </div>
   </div>
 </div>
@@ -529,7 +758,7 @@ tbody tr:last-child td { border-bottom: none; }
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('batchSigninModal')">取消</button>
-      <button class="btn btn-success" onclick="confirmBatchSignin()">✅ 确认签到</button>
+      <button class="btn btn-primary" onclick="confirmBatchSignin()">确认签到</button>
     </div>
   </div>
 </div>
@@ -580,7 +809,7 @@ tbody tr:last-child td { border-bottom: none; }
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('archiveModal')">取消</button>
-      <button class="btn btn-warning" onclick="confirmArchive()">📦 确认结课</button>
+      <button class="btn btn-primary" onclick="confirmArchive()">确认结课</button>
     </div>
   </div>
 </div>
@@ -600,84 +829,90 @@ tbody tr:last-child td { border-bottom: none; }
 <div class="modal-overlay" id="helpModal">
   <div class="modal" style="max-width:620px">
     <div class="modal-header"><h2>📖 使用说明</h2><button class="modal-close" onclick="closeModal('helpModal')">✕</button></div>
-    <div class="modal-body" style="font-size:.9rem">
-      <p><strong>登录：</strong>输入管理员账号和四位口令。登录有效期为 30 天，换手机或清理浏览器后重新登录即可。</p>
-      <p style="margin-top:12px"><strong>日常使用：</strong>新增、编辑、签到、删除和导入都会自动同步到云端；页面顶部显示同步状态。</p>
-      <p style="margin-top:12px"><strong>导出：</strong>“导出”会下载 JSON 备份，建议在大量调整前保留一份。</p>
-      <p style="margin-top:12px"><strong>恢复：</strong>打开“数据恢复”，选择一次修改前的时间点并确认，即可恢复 30 天内的云端快照。</p>
-      <p style="margin-top:12px"><strong>忘记口令：</strong>联系项目所有者在 Supabase 后台重置；页面没有邮箱找回功能。</p>
+    <div class="modal-body" id="helpContent" style="font-size:.9rem">
+      <p>使用原来的账号和口令登录。在同一个浏览器里，登录会保留 30 天，主动退出后需要重新登录。</p>
+      <p style="margin-top:12px">新增学员、签到或修改资料后，等顶部显示「已同步到云端」再关闭页面。保存失败时，可以从「更多」导出这次的修改。</p>
+      <p style="margin-top:12px">误删或误改时，打开「更多 → 数据恢复」，按时间选择恢复点。恢复会把学员和签到一起退回到选中的时间，当前版本也会留下恢复点。</p>
+      <p style="margin-top:12px">导出会下载 JSON 备份。导入完整备份会替换当前学员和签到记录。</p>
     </div>
     <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('helpModal')">知道了</button></div>
   </div>
 </div>
 
 <!-- ===== Cloud Login ===== -->
-<div class="modal-overlay active" id="passwordOverlay" style="z-index:999; background:rgba(0,0,0,.7); backdrop-filter:blur(8px)">
-  <div class="modal" style="max-width:360px; text-align:center">
+<div class="modal-overlay active" id="passwordOverlay">
+  <div class="modal preview-welcome" style="max-width:420px">
     <div class="modal-header">
-      <h2>🔐 管理员登录</h2>
+      <h2>墨鱼画室管理系统</h2>
     </div>
     <div class="modal-body">
-      <div class="form-group">
-        <input type="text" id="usernameInput" placeholder="管理员账号" autocomplete="username" style="text-align:center">
-      </div>
-      <div class="form-group">
-        <input type="password" id="passwordInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="四位数字口令" autocomplete="current-password" style="text-align:center;font-size:1.2rem;letter-spacing:4px">
-      </div>
-      <div id="passwordError" style="color:var(--danger);font-size:.85rem;display:none;margin-top:-8px"></div>
+      <form id="cloudLoginForm" onsubmit="event.preventDefault();checkPassword()">
+        <div class="form-group"><label for="usernameInput">管理员账号</label><input id="usernameInput" type="text" autocomplete="username" required></div>
+        <div class="form-group"><label for="passwordInput">四位数字口令</label><input id="passwordInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required></div>
+      </form>
+      <div id="passwordError" role="alert" hidden></div>
     </div>
     <div class="modal-footer" style="justify-content:center">
-      <button class="btn btn-primary" id="loginButton" onclick="checkPassword()" style="width:100%">🔓 登录并加载数据</button>
+      <button class="btn btn-primary" id="loginButton" form="cloudLoginForm" type="submit" disabled>登录并加载数据</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="deleteRecordModal">
+  <div class="modal" style="max-width:510px">
+    <div class="modal-header"><h2>删除签到记录</h2><button class="modal-close" onclick="closeModal('deleteRecordModal')">✕</button></div>
+    <div class="modal-body"><p id="deleteRecordHint"></p></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('deleteRecordModal')">取消</button>
+      <button class="btn btn-danger" onclick="commitHistoryDeletion(false)">仅删除记录</button>
+      <button class="btn btn-danger" id="restoreHoursButton" onclick="commitHistoryDeletion(true)">删除并退回 1 课时</button>
     </div>
   </div>
 </div>
 
 <!-- ===== Toast Container ===== -->
-<div class="toast-container" id="toastContainer"></div>
+<div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
 
 <script type="application/json" id="embedded-data"></script>
 <script>
-window.TEACHER_APP_CLOUD_API_URL = 'https://medzjdlcofcqexrvjhpj.supabase.co/functions/v1/api';
 // ==================== 云端数据 ====================
 const DEFAULT_COURSES = ['常规课', '集训课'];
-const CLOUD_API_URL = window.TEACHER_APP_CLOUD_API_URL || '';
+const CLOUD_API_URL = 'https://medzjdlcofcqexrvjhpj.supabase.co/functions/v1/api';
 let students = [];
 let history = [];
 let cloudApi = null;
-let cloudVersion = 0;
-let cloudSaveTimer = null;
+let cloudVersion = null;
+let savedCounts = null;
 let cloudSaveChain = Promise.resolve();
+let pendingSaves = 0;
+let saveFailed = false;
+let cloudBusy = false;
 
-// Migration: convert old {course, hours} to new {courses:[], studentNo}
-function migrateStudents() {
-  let changed = false;
-  students.forEach(s => {
-    if (!s.studentNo) {
-      s.studentNo = generateStudentNo(s.createdAt || new Date().toISOString());
-      changed = true;
-    }
-    if (!s.courses) {
-      // Migrate old single-course format
-      s.courses = [];
-      if (s.course && s.hours > 0) {
-        s.courses.push({ type: s.course, hours: s.hours });
-      }
-      delete s.course;
-      delete s.hours;
-      changed = true;
-    }
-  });
-  if (changed) persistCloudState('升级学员资料');
+function canEdit() {
+  if (cloudVersion !== null && !saveFailed && !cloudBusy) return true;
+  if (saveFailed) showToast('当前修改未保存。可从「更多」导出，再刷新页面。', 'error');
+  return false;
 }
+
+window.addEventListener('beforeunload', event => {
+  if (pendingSaves || saveFailed || cloudBusy) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+});
 
 // Generate student number: YYMMDD-NN based on creation date
 function generateStudentNo(createdAt) {
   const d = new Date(createdAt);
   const yymmdd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-  // Count existing students with same date prefix
-  const prefix = yymmdd;
-  const count = students.filter(s => s.studentNo && s.studentNo.startsWith(prefix)).length;
-  return prefix + '-' + String(count + 1).padStart(2, '0');
+  let highest = 0n;
+  for (const {studentNo} of students) {
+    const parts = /^(\d{6})-(\d+)$/.exec(studentNo);
+    if (parts?.[1] !== yymmdd) continue;
+    const sequence = BigInt(parts[2]);
+    if (sequence > highest) highest = sequence;
+  }
+  return yymmdd + '-' + String(highest + 1n).padStart(2, '0');
 }
 
 // Courses are fixed — no longer persisted
@@ -689,8 +924,7 @@ function getClassList() {
   return [...classes].sort();
 }
 
-function persistStudents(reason = '更新学员资料') { persistCloudState(reason); }
-function persistHistory(reason = '更新签到记录') { persistCloudState(reason); }
+function jsArgument(value) { return escHtml(JSON.stringify(value)); }
 
 function setCloudStatus(text, type = 'info') {
   const element = document.getElementById('cloudStatus');
@@ -700,35 +934,73 @@ function setCloudStatus(text, type = 'info') {
 }
 
 function persistCloudState(reason) {
-  if (!cloudApi) return;
-  window.clearTimeout(cloudSaveTimer);
-  cloudSaveTimer = window.setTimeout(() => {
-    cloudSaveChain = cloudSaveChain.catch(() => {}).then(async () => {
-      setCloudStatus('正在同步…');
-      const result = await cloudApi.saveState({ students, history }, reason, cloudVersion);
-      cloudVersion = result.version;
-      setCloudStatus('已同步到云端', 'success');
-    }).catch(async (error) => {
-      if (error.status === 409) {
-        await loadCloudState();
+  if (!canEdit()) return;
+  const state = structuredClone({ students, history });
+  pendingSaves++;
+  setCloudStatus('正在保存…');
+  cloudSaveChain = cloudSaveChain.then(async () => {
+    try {
+      if (saveFailed) return;
+      const counts = {students: state.students.length, history: state.history.length};
+      if (reason !== '导入备份') {
+        const removedStudents = savedCounts.students - counts.students;
+        const removedRecords = savedCounts.history - counts.history;
+        const allowedStudentRemoval = reason === '删除学员' ? 1 : 0;
+        const allowedRecordRemoval = reason.startsWith('删除签到') ? 1 : 0;
+        if (removedStudents > allowedStudentRemoval ||
+            (reason !== '清空签到' && removedRecords > allowedRecordRemoval)) {
+          throw new Error('检测到意外的数据减少，已阻止覆盖云端数据');
+        }
       }
-      setCloudStatus('同步失败', 'error');
-      showToast(error.message || '云端同步失败，请稍后重试', 'error');
-    });
-  }, 0);
+      readBackup(state);
+      const result = await cloudApi.saveState(state, reason, cloudVersion);
+      if (!Number.isSafeInteger(result?.version) || result.version !== cloudVersion + 1) {
+        throw new Error('云端未返回有效的保存结果');
+      }
+      cloudVersion = result.version;
+      savedCounts = counts;
+    } catch (error) {
+      saveFailed = true;
+      setCloudStatus('修改未保存 · 请导出后刷新', 'error');
+      showToast((error.message || '无法确认云端保存') + '。请在「更多」导出当前数据后刷新。', 'error');
+    } finally {
+      pendingSaves--;
+      if (!pendingSaves && !saveFailed) setCloudStatus('已同步到云端', 'success');
+    }
+  });
+}
+
+function readCloudState(result) {
+  if (!Number.isSafeInteger(result?.version) || result.version < 0 ||
+      !Array.isArray(result.state?.students) || !Array.isArray(result.state?.history) ||
+      result.state.students.some(s => !s || !Array.isArray(s.courses))) {
+    throw new Error('云端返回的数据不完整，请刷新重试');
+  }
+  try {
+    return readBackup(result.state);
+  } catch {
+    throw new Error('云端数据格式异常，请刷新重试');
+  }
+}
+
+function renderState() {
+  populateFilters();
+  buildArchiveTabs();
+  buildArchivePageTabs();
+  renderStudents();
+  renderHistory();
+  renderArchive();
+  updateStats();
 }
 
 async function loadCloudState() {
+  cloudVersion = null;
   const result = await cloudApi.getState();
-  students = Array.isArray(result.state?.students) ? result.state.students : [];
-  history = Array.isArray(result.state?.history) ? result.state.history : [];
+  ({students, history} = readCloudState(result));
+  renderState();
   cloudVersion = result.version;
-  migrateStudents();
-  populateFilters();
-  renderStudents();
-  renderHistory();
-  updateStats();
-  setCloudStatus('已从云端加载', 'success');
+  savedCounts = {students: students.length, history: history.length};
+  setCloudStatus('已同步到云端', 'success');
 }
 
 /* TESTABLE_LOGIC_START */
@@ -791,19 +1063,53 @@ function showToast(msg, type = 'info') {
   const toast = document.createElement('div');
   toast.className = `toast toast-${type}`;
   const icons = { success: '✅', error: '❌', info: 'ℹ️' };
-  toast.innerHTML = `${icons[type] || ''} ${msg}`;
+  toast.textContent = `${icons[type] || ''} ${msg}`;
   container.appendChild(toast);
   setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity .3s'; setTimeout(() => toast.remove(), 300); }, 2500);
 }
 
 // ==================== Modal helpers ====================
-function openModal(id) { document.getElementById(id).classList.add('active'); }
-function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+let modalReturnFocus = null;
+function toggleMore(open = document.getElementById('moreActions').hidden) {
+  document.getElementById('moreActions').hidden = !open;
+  document.getElementById('moreButton').setAttribute('aria-expanded', String(open));
+}
+function openModal(id) {
+  const overlay = document.getElementById(id);
+  modalReturnFocus = document.getElementById('moreActions').contains(document.activeElement)
+    ? document.getElementById('moreButton') : document.activeElement;
+  toggleMore(false);
+  overlay.classList.add('active');
+  document.querySelector('main').inert = true;
+  document.querySelector('.app-header').inert = true;
+  document.body.classList.add('modal-open');
+  const first = overlay.querySelector('input:not([type=hidden]), select, .modal-footer button') || overlay.querySelector('button');
+  first?.focus();
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+  document.querySelector('main').inert = false;
+  document.querySelector('.app-header').inert = false;
+  document.body.classList.remove('modal-open');
+  if (modalReturnFocus?.isConnected) modalReturnFocus.focus();
+  else document.getElementById('pageHeading').focus();
+  modalReturnFocus = null;
+}
 
 // ==================== Tab Switch ====================
 function switchTab(tab) {
   const tabs = document.querySelectorAll('.tab-btn');
-  tabs.forEach(b => b.classList.remove('active'));
+  const pages = {students:['学员管理','查看班级和剩余课时，完成日常签到。'],history:['签到记录','按学员查看签到和结课记录。'],archive:['学员档案','查阅学员资料和历次归档。']};
+  if (!Object.hasOwn(pages, tab)) return;
+  const current = Object.keys(pages).indexOf(tab);
+  tabs.forEach((button, index) => {
+    button.classList.toggle('active', index === current);
+    if (index === current) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  const [title, description] = pages[tab];
+  document.getElementById('pageHeading').textContent = title;
+  document.getElementById('pageDescription').textContent = description;
   const tbStudents = document.getElementById('toolbarStudents');
   const tbHistory = document.getElementById('toolbarHistory');
   const twStudents = document.getElementById('studentsTableWrapper');
@@ -824,7 +1130,7 @@ function switchTab(tab) {
     tbHistory.style.display = 'flex';
     document.getElementById('historySubTabs').style.display = 'flex';
     twHistory.style.display = '';
-    historyView = 'active';
+    historyView = null;
     buildArchiveTabs();
     renderHistory();
   } else {
@@ -832,7 +1138,7 @@ function switchTab(tab) {
     document.getElementById('historySubTabs').style.display = 'none';
     document.getElementById('archiveSubTabs').style.display = 'flex';
     twArchive.style.display = '';
-    archiveView = 'active';
+    archiveView = null;
     buildArchivePageTabs();
     renderArchive();
   }
@@ -844,19 +1150,26 @@ function populateFilters() {
 
   // Class filter for students
   const filterClass = document.getElementById('filterClass');
-  filterClass.innerHTML = '<option value="">📂 全部班级</option>' + classes.map(c => `<option value="${c}">${c}</option>`).join('');
+  const savedClass = filterClass.value;
+  filterClass.replaceChildren(new Option('全部班级', ''), ...classes.map(c => new Option(c, c)));
+  filterClass.value = classes.includes(savedClass) ? savedClass : '';
 
   // Course filter
   const filterCourse = document.getElementById('filterCourse');
-  filterCourse.innerHTML = '<option value="">📖 全部课程类别</option>' + courseList.map(c => `<option value="${c}">${c}</option>`).join('');
+  const savedCourse = filterCourse.value;
+  filterCourse.replaceChildren(new Option('全部课程', ''), ...courseList.map(c => new Option(c, c)));
+  filterCourse.value = courseList.includes(savedCourse) ? savedCourse : '';
 
   // History class filter
   const filterHistoryClass = document.getElementById('filterHistoryClass');
-  filterHistoryClass.innerHTML = '<option value="">📂 全部班级</option>' + classes.map(c => `<option value="${c}">${c}</option>`).join('');
+  const historyClasses = [...new Set([...classes, ...history.map(h => h.className).filter(Boolean)])].sort();
+  const savedHistoryClass = filterHistoryClass.value;
+  filterHistoryClass.replaceChildren(new Option('全部班级', ''), ...historyClasses.map(c => new Option(c, c)));
+  filterHistoryClass.value = historyClasses.includes(savedHistoryClass) ? savedHistoryClass : '';
 
   // Class datalist for autocomplete
   const datalist = document.getElementById('classDatalist');
-  datalist.innerHTML = classes.map(c => `<option value="${c}">`).join('');
+  datalist.replaceChildren(...classes.map(c => new Option(c, c)));
 }
 
 // ==================== Render Student Table ====================
@@ -866,12 +1179,10 @@ function renderStudents() {
   const filterClass = document.getElementById('filterClass').value;
   const filterCourse = document.getElementById('filterCourse').value;
 
-  let filtered = students.filter(s => {
-    const courseNames = (s.courses || []).map(c => c.type);
-    const matchSearch = !search || s.name.toLowerCase().includes(search) || (s.phone || '').includes(search) || (s.studentNo || '').includes(search) || s.className.toLowerCase().includes(search) || courseNames.join(' ').includes(search);
-    const matchClass = !filterClass || s.className === filterClass;
-    const matchCourse = !filterCourse || courseNames.includes(filterCourse);
-    return matchSearch && matchClass && matchCourse;
+  const filtered = filterStudents(students, {
+    search, className:filterClass, course:filterCourse,
+    lowOnly:document.getElementById('lowOnly').checked,
+    sort:document.getElementById('studentSort').value
   });
 
   if (filtered.length === 0) {
@@ -896,14 +1207,14 @@ function renderStudents() {
               </td>
                 <td>${escHtml(s.phone) || '—'}</td>
                 <td>
-                  ${(s.courses || []).map(c => `<span class="badge ${c.type === '常规课' ? 'badge-blue' : 'badge-orange'}">${escHtml(c.type)} ${c.hours}课时</span>`).join(' ') || '<span style="color:var(--text-muted)">—</span>'}
+                  ${(s.courses || []).map(c => `<span class="badge ${c.hours <= 2 ? 'badge-orange' : 'badge-blue'}">${escHtml(c.type)} ${c.hours} 课时${c.hours <= 2 ? ' · 低课时' : ''}</span>`).join(' ') || '<span style="color:var(--text-muted)">—</span>'}
                 </td>
                 <td><span class="badge badge-green">${escHtml(s.className)}</span></td>
                 <td>
                   <div class="action-btns">
-                    <button class="btn btn-success btn-sm" onclick="openSigninModal('${s.id}')" ${totalHours <= 0 ? 'disabled' : ''}>✍️ 签到</button>
-                    <button class="btn btn-outline btn-sm" onclick="openEditStudentModal('${s.id}')">✏️ 编辑</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">🗑️ 删除</button>
+                    <button class="btn btn-success btn-sm" onclick="openSigninModal(${jsArgument(s.id)})" ${totalHours <= 0 ? 'disabled' : ''}>签到</button>
+                    <button class="btn btn-outline btn-sm" onclick="openEditStudentModal(${jsArgument(s.id)})">编辑</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteStudent(${jsArgument(s.id)})">删除</button>
                   </div>
                 </td>
               </tr>`;
@@ -922,7 +1233,7 @@ function renderHistory() {
   const filterClass = document.getElementById('filterHistoryClass').value;
 
   // --- Archived view (specific archive name) ---
-  if (historyView !== 'active') {
+  if (historyView !== null) {
     const archivedRecords = history.filter(h => h.archiveName === historyView);
     if (archivedRecords.length === 0) {
       wrapper.innerHTML = '<div class="empty-state"><div class="empty-icon">📦</div><p>该归档下暂无记录</p></div>';
@@ -930,7 +1241,7 @@ function renderHistory() {
     }
 
     // Group by studentId + archiveName
-    const grouped = {};
+    const grouped = Object.create(null);
     archivedRecords.forEach(h => {
       const key = h.studentId + '|' + h.archiveName;
       if (!grouped[key]) {
@@ -963,17 +1274,17 @@ function renderHistory() {
       const times = g.records.map(r => r.time).sort();
       return `
       <div class="history-student-card open" style="margin-bottom:8px">
-        <div class="history-card-header" onclick="toggleHistoryCard(this)">
-          <div class="history-card-info">
+        <button type="button" class="history-card-header" aria-expanded="true" onclick="toggleHistoryCard(this)">
+          <span class="history-card-info">
             <strong>${escHtml(g.studentName)}</strong>
             <span class="badge badge-green">${escHtml(g.className)}</span>
             <span style="font-size:.75rem;color:var(--text-muted)">📦 ${escHtml(g.archiveName)}</span>
-          </div>
-          <div class="history-card-meta">
+          </span>
+          <span class="history-card-meta">
             <span>${g.records.length} 次 · ${formatDate(times[0])} ~ ${formatDate(times[times.length-1])}</span>
             <span class="collapse-arrow">▼</span>
-          </div>
-        </div>
+          </span>
+        </button>
         <div class="history-card-body">
           <table>
             <thead><tr><th>时间</th><th>课程</th><th>剩余</th><th>备注</th><th style="width:40px"></th></tr></thead>
@@ -984,7 +1295,7 @@ function renderHistory() {
                   <td><span class="badge ${r.course === '常规课' ? 'badge-blue' : 'badge-orange'}">${escHtml(r.course)}</span></td>
                   <td>${r.remainHours} 课时</td>
                   <td>${escHtml(r.note) || '—'}</td>
-                  <td><button class="btn btn-danger btn-xs" onclick="deleteHistoryRecord('${r.id}')">✕</button></td>
+                  <td><button class="btn btn-danger btn-xs" aria-label="删除签到记录" onclick="deleteHistoryRecord(${jsArgument(r.id)})">✕</button></td>
                 </tr>`).join('')}
             </tbody>
           </table>
@@ -996,7 +1307,7 @@ function renderHistory() {
 
   // --- Active view ---
   // Group by studentId
-  const grouped = {};
+  const grouped = Object.create(null);
   history.forEach(h => {
     if (!grouped[h.studentId]) {
       grouped[h.studentId] = {
@@ -1045,26 +1356,27 @@ function renderHistory() {
 
     wrapper.innerHTML = activeGroups.map(g => `
       <div class="history-student-card open">
-        <div class="history-card-header" onclick="toggleHistoryCard(this)">
-          <div class="history-card-info">
+        <button type="button" class="history-card-header" aria-expanded="true" onclick="toggleHistoryCard(this)">
+          <span class="history-card-info">
             <strong>${escHtml(g.studentName)}</strong>
             <span class="badge badge-green">${escHtml(g.className)}</span>
-          </div>
-          <div class="history-card-meta">
+          </span>
+          <span class="history-card-meta">
             <span>${g.records.length} 次签到</span>
             <span class="collapse-arrow">▼</span>
-          </div>
-        </div>
+          </span>
+        </button>
         <div class="history-card-body">
           <table>
-            <thead><tr><th>签到时间</th><th>剩余课时</th><th>备注</th><th style="width:40px"></th></tr></thead>
+            <thead><tr><th>签到时间</th><th>课程</th><th>剩余课时</th><th>备注</th><th>操作</th></tr></thead>
             <tbody>
               ${g.records.map(r => `
                 <tr>
                   <td>${formatDateTime(r.time)}</td>
+                  <td>${escHtml(r.course)}</td>
                   <td>${r.remainHours} 课时</td>
                   <td>${escHtml(r.note) || '—'}</td>
-                  <td><button class="btn btn-danger btn-xs" onclick="deleteHistoryRecord('${r.id}')">✕</button></td>
+                  <td><button class="btn btn-danger btn-xs" aria-label="删除签到记录" onclick="deleteHistoryRecord(${jsArgument(r.id)})">✕</button></td>
                 </tr>`).join('')}
             </tbody>
           </table>
@@ -1075,7 +1387,7 @@ function renderHistory() {
 }
 
 function toggleHistoryCard(header) {
-  header.parentElement.classList.toggle('open');
+  header.setAttribute('aria-expanded', String(header.parentElement.classList.toggle('open')));
 }
 
 // ==================== Archive Tab ====================
@@ -1083,16 +1395,16 @@ function buildArchivePageTabs() {
   const container = document.getElementById('archiveSubTabs');
   const archiveNames = [...new Set(history.filter(h => h.archiveName).map(h => h.archiveName))].sort();
 
-  if (archiveView !== 'active' && !archiveNames.includes(archiveView)) {
-    archiveView = 'active';
+  if (archiveView !== null && !archiveNames.includes(archiveView)) {
+    archiveView = null;
   }
 
-  let html = `<button class="archive-sub-tab ${archiveView === 'active' ? 'active' : ''}" onclick="switchArchiveView('active')" style="padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:${archiveView==='active'?'var(--primary)':'var(--surface)'};font-size:.78rem;font-weight:600;cursor:pointer;color:${archiveView==='active'?'#fff':'var(--text-muted)'};white-space:nowrap">📝 当前</button>`;
+  let html = `<button class="archive-sub-tab ${archiveView === null ? 'active' : ''}" onclick="switchArchiveView(null)" style="padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:${archiveView === null?'var(--primary)':'var(--surface)'};font-size:.78rem;font-weight:600;cursor:pointer;color:${archiveView === null?'#fff':'var(--text-muted)'};white-space:nowrap">📝 当前</button>`;
 
   archiveNames.forEach(name => {
     const sids = [...new Set(history.filter(h => h.archiveName === name).map(h => h.studentId))];
     const count = sids.length;
-    html += `<button class="archive-sub-tab ${archiveView === name ? 'active' : ''}" onclick="switchArchiveView('${name.replace(/'/g, "\\'")}')" style="padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:${archiveView===name?'var(--primary)':'var(--surface)'};font-size:.78rem;font-weight:600;cursor:pointer;color:${archiveView===name?'#fff':'var(--text-muted)'};white-space:nowrap">📦 ${escHtml(name)} · ${count}人</button>`;
+    html += `<button class="archive-sub-tab ${archiveView === name ? 'active' : ''}" onclick="switchArchiveView(${jsArgument(name)})">归档 · ${escHtml(name)} · ${count}人</button>`;
   });
 
   container.innerHTML = html;
@@ -1108,9 +1420,9 @@ function renderArchive() {
   const wrapper = document.getElementById('archiveTableWrapper');
 
   // Archived view: show students from a specific archive
-  if (archiveView !== 'active') {
+  if (archiveView !== null) {
     const records = history.filter(h => h.archiveName === archiveView);
-    const studentMap = {};
+    const studentMap = Object.create(null);
     records.forEach(r => {
       if (!studentMap[r.studentId]) {
         studentMap[r.studentId] = { name: r.studentName, className: r.className, courses: new Set(), records: [] };
@@ -1157,7 +1469,7 @@ function renderArchive() {
       <div class="history-card-header" style="cursor:default">
         <div class="history-card-info">
           <span style="color:var(--text-muted);font-size:.75rem">${escHtml(s.studentNo || '')}</span>
-          <strong>${escHtml(s.name)}</strong>
+          <button class="btn btn-outline btn-sm" onclick="openProfile(${jsArgument(s.id)})">${escHtml(s.name)} · 查看档案</button>
           <span class="badge badge-green">${escHtml(s.className)}</span>
           ${(s.courses || []).map(c => `<span class="badge ${c.type === '常规课' ? 'badge-blue' : 'badge-orange'}">${escHtml(c.type)} ${c.hours}课时</span>`).join(' ')}
         </div>
@@ -1172,10 +1484,12 @@ function updateStats() {
   document.getElementById('statTotal').textContent = students.length;
   const classes = new Set(students.map(s => s.className).filter(Boolean));
   document.getElementById('statClasses').textContent = classes.size;
+  document.getElementById('statLow').textContent = students.filter(isLowHoursStudent).length;
 }
 
 // ==================== Student CRUD ====================
 function openAddStudentModal() {
+  if (!canEdit()) return;
   document.getElementById('studentModalTitle').textContent = '添加学员';
   document.getElementById('editStudentId').value = '';
   document.getElementById('studentName').value = '';
@@ -1189,6 +1503,7 @@ function openAddStudentModal() {
 }
 
 function openEditStudentModal(id) {
+  if (!canEdit()) return;
   const s = students.find(st => st.id === id);
   if (!s) return;
   document.getElementById('studentModalTitle').textContent = '编辑学员';
@@ -1206,21 +1521,27 @@ function openEditStudentModal(id) {
 }
 
 function saveStudent() {
+  if (!canEdit()) return;
   const editId = document.getElementById('editStudentId').value;
   const name = document.getElementById('studentName').value.trim();
   const phone = document.getElementById('studentPhone').value.trim();
-  const className = document.getElementById('studentClass').value;
-  const normalHours = parseInt(document.getElementById('studentNormalHours').value) || 0;
-  const trainingHours = parseInt(document.getElementById('studentTrainingHours').value) || 0;
+  const className = normalizeClassName(document.getElementById('studentClass').value);
+  const normalHours = Number(document.getElementById('studentNormalHours').value);
+  const trainingHours = Number(document.getElementById('studentTrainingHours').value);
   const note = document.getElementById('studentNote').value.trim();
 
   if (!name) { showToast('请输入学员姓名', 'error'); return; }
   if (!className) { showToast('请输入班级名称', 'error'); return; }
-  if (normalHours <= 0 && trainingHours <= 0) { showToast('请至少填写一门课的课时', 'error'); return; }
+  if (![normalHours, trainingHours].every(hours => Number.isSafeInteger(hours) && hours >= 0 && hours <= 2147483647)) {
+    showToast('课时须填写非负整数', 'error'); return;
+  }
+  if (!editId && normalHours === 0 && trainingHours === 0) { showToast('请至少填写一门课的课时', 'error'); return; }
 
+  const previous = students.find(student => student.id === editId)?.courses || [];
   const courses = [];
-  if (normalHours > 0) courses.push({ type: '常规课', hours: normalHours });
-  if (trainingHours > 0) courses.push({ type: '集训课', hours: trainingHours });
+  if (normalHours > 0 || previous.some(c => c.type === '常规课')) courses.push({ type: '常规课', hours: normalHours });
+  if (trainingHours > 0 || previous.some(c => c.type === '集训课')) courses.push({ type: '集训课', hours: trainingHours });
+  courses.push(...previous.filter(c => !DEFAULT_COURSES.includes(c.type)));
 
   if (editId) {
     const idx = students.findIndex(s => s.id === editId);
@@ -1248,45 +1569,46 @@ function saveStudent() {
     showToast('学员添加成功 🎉', 'success');
   }
 
-  persistStudents();
+  persistCloudState('更新学员资料');
   closeModal('studentModal');
-  renderStudents();
   populateFilters();
+  renderStudents();
 }
 
 function deleteStudent(id) {
+  if (!canEdit()) return;
   const s = students.find(st => st.id === id);
   if (!s) return;
-  if (!confirm(`确定要删除学员「${s.name}」吗？\n此操作不可恢复！`)) return;
+  if (!confirm(`确定删除学员「${s.name}」吗？已有签到记录会保留。可通过数据恢复找回删除前的版本。`)) return;
 
   students = students.filter(st => st.id !== id);
-  persistStudents();
+  persistCloudState('删除学员');
+  populateFilters();
   renderStudents();
   renderHistory();
-  populateFilters();
   showToast(`已删除学员「${s.name}」`, 'info');
 }
 
 // ==================== Sign-in ====================
 let signinTargetId = null;
-let historyView = 'active'; // 'active' or archive name
-let archiveView = 'active'; // 'active' or archive name
+let historyView = null; // null displays current records
+let archiveView = null; // null displays current records
 
 function buildArchiveTabs() {
   const container = document.getElementById('historySubTabs');
   const archiveNames = [...new Set(history.filter(h => h.archiveName).map(h => h.archiveName))].sort();
 
   // Keep current selection if still valid
-  if (historyView !== 'active' && !archiveNames.includes(historyView)) {
-    historyView = 'active';
+  if (historyView !== null && !archiveNames.includes(historyView)) {
+    historyView = null;
   }
 
-  let html = `<button class="history-sub-tab ${historyView === 'active' ? 'active' : ''}" onclick="switchHistoryView('active')" style="padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text-muted);white-space:nowrap">📝 当前</button>`;
+  let html = `<button class="history-sub-tab ${historyView === null ? 'active' : ''}" onclick="switchHistoryView(null)" style="padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text-muted);white-space:nowrap">📝 当前</button>`;
 
   archiveNames.forEach(name => {
     const count = history.filter(h => h.archiveName === name).length;
     const active = historyView === name;
-    html += `<button class="history-sub-tab ${active ? 'active' : ''}" onclick="switchHistoryView('${name.replace(/'/g, "\\'")}')" style="padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:${active ? 'var(--primary)' : 'var(--surface)'};font-size:.78rem;font-weight:600;cursor:pointer;color:${active ? '#fff' : 'var(--text-muted)'};white-space:nowrap">📦 ${escHtml(name)} · ${count}</button>`;
+    html += `<button class="history-sub-tab ${active ? 'active' : ''}" onclick="switchHistoryView(${jsArgument(name)})">归档 · ${escHtml(name)} · ${count}</button>`;
   });
 
   container.innerHTML = html;
@@ -1299,6 +1621,7 @@ function switchHistoryView(view) {
 }
 
 function openSigninModal(id) {
+  if (!canEdit()) return;
   const s = students.find(st => st.id === id);
   if (!s) return;
 
@@ -1313,10 +1636,11 @@ function openSigninModal(id) {
 
   const select = document.getElementById('signinCourseSelect');
   if (availableCourses.length === 1) {
-    select.innerHTML = `<option value="${availableCourses[0].type}">${availableCourses[0].type}（剩余 ${availableCourses[0].hours}）</option>`;
+    const course = availableCourses[0];
+    select.replaceChildren(new Option(`${course.type}（剩余 ${course.hours}）`, course.type));
     select.disabled = true;
   } else {
-    select.innerHTML = '<option value="">请选择课程</option>' + availableCourses.map(c => `<option value="${c.type}">${c.type}（剩余 ${c.hours}）</option>`).join('');
+    select.replaceChildren(new Option('请选择课程', ''), ...availableCourses.map(c => new Option(`${c.type}（剩余 ${c.hours}）`, c.type)));
     select.disabled = false;
   }
   document.getElementById('signinRemainHours').textContent = availableCourses.map(c => `${c.type}${c.hours}`).join(' / ');
@@ -1324,6 +1648,7 @@ function openSigninModal(id) {
 }
 
 function confirmSignin() {
+  if (!canEdit()) return;
   if (!signinTargetId) return;
   const s = students.find(st => st.id === signinTargetId);
   if (!s) return;
@@ -1348,8 +1673,7 @@ function confirmSignin() {
   };
   history.push(record);
 
-  persistStudents();
-  persistHistory();
+  persistCloudState('学员签到');
   closeModal('signinModal');
   signinTargetId = null;
   renderStudents();
@@ -1367,7 +1691,7 @@ function openProfile(studentId) {
 
   // Build course history from sign-in records
   const records = history.filter(h => h.studentId === studentId);
-  const courseMap = {};
+  const courseMap = Object.create(null);
   records.forEach(r => {
     const key = r.course + '|' + (r.archiveName || '进行中');
     if (!courseMap[key]) courseMap[key] = { course: r.course, archiveName: r.archiveName || '进行中', count: 0, first: r.time, last: r.time };
@@ -1400,6 +1724,7 @@ function openProfile(studentId) {
 
 // ==================== Archive (结课) ====================
 function openArchiveModal() {
+  if (!canEdit()) return;
   document.getElementById('archiveCourseSelect').value = '';
   document.getElementById('archiveName').value = '';
   document.getElementById('archiveCount').textContent = '';
@@ -1422,6 +1747,7 @@ function updateArchiveCount() {
 }
 
 function confirmArchive() {
+  if (!canEdit()) return;
   const course = document.getElementById('archiveCourseSelect').value;
   const name = document.getElementById('archiveName').value.trim();
   if (!name) { showToast('请输入归档名称', 'error'); return; }
@@ -1436,18 +1762,21 @@ function confirmArchive() {
 
   if (count === 0) { showToast('没有可归档的记录', 'error'); return; }
 
-  persistHistory();
+  persistCloudState('签到归档');
   closeModal('archiveModal');
+  buildArchiveTabs();
   renderHistory();
   showToast(`已归档 ${count} 条记录 → "${name}"`, 'success');
 }
 
 // ==================== Batch Sign-in ====================
 function openBatchSigninModal() {
+  if (!canEdit()) return;
   // Populate class dropdown
   const select = document.getElementById('batchClassSelect');
   const classes = getClassList();
-  select.innerHTML = '<option value="">请选择班级</option>' + classes.map(c => `<option value="${c}">${c}</option>`).join('');
+  select.replaceChildren(new Option('请选择班级', ''), ...classes.map(c => new Option(c, c)));
+  document.getElementById('batchCourseSelect').value = '';
   document.getElementById('batchStudentList').innerHTML = '';
   openModal('batchSigninModal');
 }
@@ -1487,7 +1816,7 @@ function renderBatchStudentList() {
           return `
             <tr>
               <td>
-                <input type="checkbox" class="batch-check" value="${s.id}" ${noHours ? 'disabled' : 'checked'} style="width:18px;height:18px;cursor:pointer">
+                <label class="batch-toggle"><input type="checkbox" class="batch-check" aria-label="签到：${escHtml(s.name)}" value="${escHtml(s.id)}" ${noHours ? 'disabled' : 'checked'}></label>
               </td>
               <td><strong>${escHtml(s.name)}</strong></td>
               <td>${targetCourse ? `<span class="badge ${targetCourse.type === '常规课' ? 'badge-blue' : 'badge-orange'}">${escHtml(targetCourse.type)}</span>` : (s.courses || []).map(c => `<span class="badge ${c.type === '常规课' ? 'badge-blue' : 'badge-orange'}">${escHtml(c.type)}</span>`).join(' ')}</td>
@@ -1504,6 +1833,7 @@ function renderBatchStudentList() {
 }
 
 function confirmBatchSignin() {
+  if (!canEdit()) return;
   const className = document.getElementById('batchClassSelect').value;
   const courseFilter = document.getElementById('batchCourseSelect').value;
   if (!className) { showToast('请选择班级', 'error'); return; }
@@ -1512,37 +1842,15 @@ function confirmBatchSignin() {
   const checkboxes = document.querySelectorAll('.batch-check:checked');
   if (checkboxes.length === 0) { showToast('没有可签到的学员', 'error'); return; }
 
-  let signedCount = 0;
-  let absentCount = 0;
-
-  checkboxes.forEach(cb => {
-    const s = students.find(st => st.id === cb.value);
-    if (!s) return;
-
-    const course = (s.courses || []).find(c => c.type === courseFilter);
-    if (!course || course.hours <= 0) return;
-
-    course.hours -= 1;
-    signedCount++;
-
-    history.push({
-      id: generateId(),
-      studentId: s.id,
-      studentName: s.name,
-      className: s.className,
-      course: courseFilter,
-      time: new Date().toISOString(),
-      remainHours: course.hours,
-      note: '',
-    });
-  });
-
-  // Count absent students (unchecked, who had hours)
   const allChecks = document.querySelectorAll('.batch-check:not([disabled])');
-  absentCount = allChecks.length - checkboxes.length;
-
-  persistStudents();
-  persistHistory();
+  const absentCount = allChecks.length - checkboxes.length;
+  if (!confirm(`确认给「${className}」的 ${checkboxes.length} 位学员签到？每人扣 1 课时，${absentCount} 人未选。`)) return;
+  const result = applyBatchSignin({students, history}, [...checkboxes].map(cb => cb.value), courseFilter, new Date().toISOString(), generateId);
+  const signedCount = result.signedCount;
+  if (!signedCount) { showToast('没有可签到的学员', 'error'); return; }
+  students = result.students;
+  history = result.history;
+  persistCloudState('批量签到');
   closeModal('batchSigninModal');
   renderStudents();
   renderHistory();
@@ -1554,21 +1862,42 @@ function confirmBatchSignin() {
 
 // ==================== History ====================
 function clearHistory() {
-  if (!confirm('确定要清空所有签到记录吗？此操作不可恢复！')) return;
+  if (!canEdit()) return;
+  if (!history.length) { showToast('暂无签到记录'); return; }
+  if (!confirm('清空所有签到记录（含归档）？剩余课时不会更改。可通过数据恢复找回清空前的版本。')) return;
   history = [];
-  persistHistory();
+  persistCloudState('清空签到');
+  buildArchiveTabs();
   renderHistory();
   showToast('签到记录已清空', 'info');
 }
 
+let deleteRecordId = null;
 function deleteHistoryRecord(id) {
-  const idx = history.findIndex(h => h.id === id);
-  if (idx === -1) return;
-  if (!confirm('确定要删除这条签到记录吗？')) return;
-  history.splice(idx, 1);
-  persistHistory();
+  if (!canEdit()) return;
+  const record = history.find(h => h.id === id);
+  if (!record) return;
+  deleteRecordId = id;
+  const course = students.find(s => s.id === record.studentId)?.courses.find(c => c.type === record.course);
+  document.getElementById('restoreHoursButton').hidden = !course || course.hours >= 2147483647;
+  document.getElementById('deleteRecordHint').textContent = course && course.hours < 2147483647
+    ? `「${record.studentName}」的${record.course}签到。请选择是否退回本次扣除的 1 课时。`
+    : `「${record.studentName}」的${record.course}签到。当前无法退回课时，可以仅删除记录。`;
+  openModal('deleteRecordModal');
+}
+
+function commitHistoryDeletion(restoreHours) {
+  if (!canEdit()) return;
+  if (!history.some(h => h.id === deleteRecordId)) return;
+  const result = removeHistoryRecord({students, history}, deleteRecordId, restoreHours);
+  ({students, history} = result.state);
+  deleteRecordId = null;
+  closeModal('deleteRecordModal');
+  persistCloudState(result.restored ? '删除签到并退回课时' : '删除签到');
+  buildArchiveTabs();
   renderHistory();
-  showToast('签到记录已删除', 'info');
+  renderStudents();
+  showToast(result.restored ? '已删除签到并退回 1 课时' : '已删除签到记录');
 }
 
 // ==================== Utilities ====================
@@ -1578,18 +1907,20 @@ function generateId() {
 
 function formatDate(iso) {
   const d = new Date(iso);
+  if (!iso || Number.isNaN(d.getTime())) return '日期未知';
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
 function formatDateTime(iso) {
   const d = new Date(iso);
+  if (!iso || Number.isNaN(d.getTime())) return '日期未知';
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
 }
 
 function escHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  return String(str ?? '').replace(/[&<>"']/g, character => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[character]);
 }
 
 // ==================== Export / Import ====================
@@ -1605,32 +1936,59 @@ function exportData() {
   showToast('已导出 JSON 备份 ✅', 'success');
 }
 
+function readBackup(data) {
+  const text = value => typeof value === 'string';
+  const optionalText = value => value == null || text(value);
+  const date = value => text(value) && Number.isFinite(Date.parse(value));
+  const integer = value => Number.isInteger(value) && value >= -2147483648 && value <= 2147483647;
+  const hours = value => integer(value) && value >= 0;
+  const id = value => text(value) && value.length > 0;
+  const uniqueIds = records => new Set(records.map(record => record.id)).size === records.length;
+  if (!Array.isArray(data?.students) || !Array.isArray(data.history)) throw new Error();
+  const records = data.history;
+  if (!data.students.every(s => s && id(s.id) && text(s.name) && s.name.trim() &&
+    text(s.className) && optionalText(s.studentNo) && optionalText(s.phone) && optionalText(s.note) &&
+    (s.archived == null || typeof s.archived === 'boolean') &&
+    (s.createdAt == null || date(s.createdAt)) &&
+    (Array.isArray(s.courses)
+      ? s.courses.every(c => c && text(c.type) && c.type.trim() && hours(c.hours)) &&
+        new Set(s.courses.map(c => c.type)).size === s.courses.length
+      : s.courses == null && optionalText(s.course) && (s.hours == null || hours(s.hours)))) ||
+    !records.every(h => h && id(h.id) && id(h.studentId) && text(h.studentName) && text(h.className) &&
+      text(h.course) && date(h.time) && integer(h.remainHours) && optionalText(h.note) && optionalText(h.archiveName)) ||
+    !uniqueIds(data.students) || !uniqueIds(records)) throw new Error();
+  return {students:data.students, history:records};
+}
+
 function importData(event) {
   const file = event.target.files[0];
   if (!file) return;
 
   const reader = new FileReader();
   reader.onload = function(e) {
+    if (!canEdit()) return;
     try {
-      const data = JSON.parse(e.target.result);
-      if (!data.students || !Array.isArray(data.students)) {
-        throw new Error('数据格式不正确');
-      }
+      const data = readBackup(JSON.parse(e.target.result));
 
       const action = confirm(
-        `即将导入：\n• ${data.students.length} 名学员\n• ${(data.history || []).length} 条签到记录\n\n点击"确定"覆盖当前数据\n点击"取消"放弃导入`
+        `即将导入：\n• ${data.students.length} 名学员\n• ${data.history.length} 条签到记录\n\n点击"确定"覆盖当前数据\n点击"取消"放弃导入`
       );
 
       if (!action) return;
 
-      students = data.students;
-      history = data.history || [];
+      students = data.students.map(student => ({
+        ...student,
+        createdAt: student.createdAt || new Date().toISOString(),
+        courses: student.courses || (student.course && student.hours > 0
+          ? [{type:student.course, hours:student.hours}] : [])
+      }));
+      for (const student of students) {
+        if (!student.studentNo) student.studentNo = generateStudentNo(student.createdAt);
+      }
+      history = data.history;
       persistCloudState('导入备份');
-      populateFilters();
-      renderStudents();
-      renderHistory();
-      updateStats();
-      showToast(`导入成功！${students.length} 名学员已恢复 🎉`, 'success');
+      renderState();
+      showToast(`已载入 ${students.length} 名学员，正在保存`);
     } catch (err) {
       showToast('导入失败：文件格式不正确 ❌', 'error');
     }
@@ -1641,41 +1999,66 @@ function importData(event) {
 
 // ==================== Cloud login ====================
 async function checkPassword() {
-  const usernameInput = document.getElementById('usernameInput');
-  const input = document.getElementById('passwordInput');
   const errorEl = document.getElementById('passwordError');
   const button = document.getElementById('loginButton');
-  errorEl.style.display = 'none';
+  if (button.disabled) return;
+  const form = document.getElementById('cloudLoginForm');
+  if (!form.reportValidity()) return;
+  errorEl.hidden = true;
   button.disabled = true;
-  button.textContent = '正在登录…';
+  button.textContent = '正在载入…';
   try {
-    await cloudApi.login(usernameInput.value.trim(), input.value);
+    if (!cloudApi) throw new Error('未能初始化云端服务，请刷新页面');
+    await cloudApi.login(form.elements.usernameInput.value.trim(), form.elements.passwordInput.value);
     await loadCloudState();
-    document.getElementById('passwordOverlay').classList.remove('active');
-    input.value = '';
-    setCloudStatus('已登录，云端同步开启', 'success');
+    closeModal('passwordOverlay');
   } catch (error) {
     errorEl.textContent = error.message || '登录失败，请重试';
-    errorEl.style.display = 'block';
-    input.value = '';
-    input.focus();
+    errorEl.hidden = false;
   } finally {
+    form.elements.passwordInput.value = '';
     button.disabled = false;
-    button.textContent = '🔓 登录并加载数据';
+    button.textContent = '登录并加载数据';
   }
 }
 
+async function finishPendingSave() {
+  await cloudSaveChain;
+  if (saveFailed) throw new Error('当前修改未保存。请从「更多」导出后刷新。');
+}
+
 async function logoutCloud() {
-  if (!cloudApi) return;
-  await cloudApi.logout();
+  if (!cloudApi || cloudBusy) return;
+  cloudBusy = true;
+  try {
+    await finishPendingSave();
+  } catch (error) {
+    cloudBusy = false;
+    showToast(error.message, 'error');
+    return;
+  }
+  let serverLogoutUnconfirmed = false;
+  try {
+    await cloudApi.logout();
+  } catch (error) {
+    // The client clears the browser session even when the server is unreachable.
+    serverLogoutUnconfirmed = error.status !== 401;
+  }
+  cloudBusy = false;
   students = [];
   history = [];
-  cloudVersion = 0;
-  renderStudents();
-  renderHistory();
-  updateStats();
-  document.getElementById('passwordOverlay').classList.add('active');
+  cloudVersion = null;
+  savedCounts = null;
+  for (const id of ['searchInput', 'searchHistory']) document.getElementById(id).value = '';
+  for (const id of ['profileName', 'profileClass', 'profilePhone']) document.getElementById(id).textContent = '—';
+  for (const id of ['profileHistory', 'recoveryList', 'toastContainer']) document.getElementById(id).replaceChildren();
+  renderState();
+  switchTab('students');
+  openModal('passwordOverlay');
   setCloudStatus('已退出登录');
+  if (serverLogoutUnconfirmed) {
+    showToast('已退出当前页面，暂时无法确认云端会话是否撤销。', 'info');
+  }
 }
 
 async function openRecoveryModal() {
@@ -1683,63 +2066,108 @@ async function openRecoveryModal() {
   const list = document.getElementById('recoveryList');
   list.textContent = '正在读取恢复点…';
   try {
+    await finishPendingSave();
     const result = await cloudApi.listSnapshots();
-    const snapshots = result.snapshots || [];
+    if (!document.getElementById('recoveryModal').classList.contains('active')) return;
+    const snapshots = result?.snapshots;
+    if (!Array.isArray(snapshots)) throw new Error('恢复点读取失败，请重试');
     if (!snapshots.length) { list.textContent = '暂无可恢复的数据快照'; return; }
     list.className = '';
-    list.innerHTML = snapshots.map(snapshot => `<div style="border-bottom:1px solid var(--border);padding:12px 0;display:flex;gap:12px;align-items:center;justify-content:space-between"><div><strong>${escHtml(formatDateTime(snapshot.createdAt))}</strong><div style="font-size:.82rem;color:var(--text-muted)">${escHtml(snapshot.reason)}</div></div><button class="btn btn-warning btn-sm" onclick="restoreCloudSnapshot('${snapshot.id}')">恢复此版本</button></div>`).join('');
+    list.innerHTML = snapshots.map(snapshot => `<div style="border-bottom:1px solid var(--border);padding:12px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><strong>${escHtml(formatDateTime(snapshot.createdAt))}</strong><div style="font-size:.875rem;color:var(--text-muted)">${escHtml(snapshot.reason)}</div></div><button class="btn btn-warning btn-sm" onclick="restoreCloudSnapshot(${jsArgument(snapshot.id)})">恢复此版本</button></div>`).join('');
   } catch (error) {
     list.textContent = error.message || '无法读取恢复点';
   }
 }
 
 async function restoreCloudSnapshot(id) {
-  if (!confirm('确认恢复这个数据版本吗？当前数据会先自动保存一个恢复点。')) return;
+  if (!canEdit()) return;
+  if (!confirm('确定恢复到这个时间点？学员和签到会一起恢复，当前版本也会先保存为恢复点。')) return;
+  cloudBusy = true;
+  let restoreRequested = false;
   try {
-    const result = await cloudApi.restoreSnapshot(id);
-    cloudVersion = result.version;
+    await finishPendingSave();
+    const current = await cloudApi.getState();
+    readCloudState(current);
+    if (current.version !== cloudVersion) throw new Error('云端数据已有更新，请刷新后再恢复');
+    restoreRequested = true;
+    await cloudApi.restoreSnapshot(id);
     await loadCloudState();
     closeModal('recoveryModal');
-    showToast('已恢复云端数据版本 ✅', 'success');
+    showToast('已恢复云端数据', 'success');
   } catch (error) {
-    showToast(error.message || '恢复失败，请稍后重试', 'error');
+    if (restoreRequested) {
+      cloudVersion = null;
+      setCloudStatus('恢复结果待确认 · 请刷新', 'error');
+      showToast('无法确认恢复结果，请刷新后查看云端数据。', 'error');
+    } else {
+      showToast(error.message || '恢复失败，请稍后重试', 'error');
+    }
+  } finally {
+    cloudBusy = false;
   }
 }
 
-window.startCloudPage = async function(createCloudApi) {
+async function startCloudPage() {
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    const heading = overlay.querySelector('h2');
+    if (!heading.id) heading.id = overlay.id + 'Heading';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', heading.id);
+    overlay.querySelector('.modal-close')?.setAttribute('aria-label', '关闭弹窗');
+    overlay.querySelectorAll('.form-group').forEach(group => {
+      const label = group.querySelector('label');
+      const field = group.querySelector('input, select, textarea');
+      if (label && field?.id) label.htmlFor = field.id;
+    });
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay && overlay.id !== 'passwordOverlay') closeModal(overlay.id);
+    });
+  });
+  openModal('passwordOverlay');
+  const button = document.getElementById('loginButton');
   try {
-    if (!CLOUD_API_URL || CLOUD_API_URL.includes('__SUPABASE_API_URL__')) throw new Error('云端服务正在配置，请稍后再试');
-    cloudApi = createCloudApi({ baseUrl: CLOUD_API_URL });
-    document.getElementById('passwordInput').addEventListener('keydown', event => { if (event.key === 'Enter') checkPassword(); });
+    cloudApi = window.TeacherCloudApi.createCloudApi({baseUrl:CLOUD_API_URL});
     if (cloudApi.getSession()) {
       await loadCloudState();
-      document.getElementById('passwordOverlay').classList.remove('active');
-      setCloudStatus('已登录，云端同步开启', 'success');
+      closeModal('passwordOverlay');
     }
   } catch (error) {
     const errorEl = document.getElementById('passwordError');
     errorEl.textContent = error.message || '云端服务暂时不可用';
-    errorEl.style.display = 'block';
+    errorEl.hidden = false;
+  } finally {
+    button.disabled = false;
   }
-};
+}
 
-// Close modal on overlay click
-document.querySelectorAll('.modal-overlay').forEach(overlay => {
-  overlay.addEventListener('click', function(e) {
-    if (e.target === this) this.classList.remove('active');
-  });
+document.addEventListener('click', event => {
+  if (!event.target.closest('.header-actions')) toggleMore(false);
 });
-
-// Keyboard shortcut: Escape to close all modals
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') {
-    document.querySelectorAll('.modal-overlay.active:not(#passwordOverlay)').forEach(o => o.classList.remove('active'));
+document.addEventListener('keydown', event => {
+  const overlay = document.querySelector('.modal-overlay.active');
+  if (event.key === 'Escape') {
+    if (overlay && overlay.id !== 'passwordOverlay') closeModal(overlay.id);
+    else if (!document.getElementById('moreActions').hidden) {
+      toggleMore(false);
+      document.getElementById('moreButton').focus();
+    }
+  }
+  if (event.key === 'Tab' && overlay) {
+    const controls = [...overlay.querySelectorAll('button, input:not([type=hidden]), select, textarea')]
+      .filter(control => !control.disabled && control.getClientRects().length);
+    const first = controls[0], last = controls.at(-1);
+    if (controls.length && (!overlay.contains(document.activeElement) ||
+        (event.shiftKey ? document.activeElement === first : document.activeElement === last))) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
   }
 });
 </script>
 <script src="./js/cloud-api.js"></script>
 <script>
-  window.startCloudPage(window.TeacherCloudApi.createCloudApi);
+  startCloudPage();
 </script>
 
 </body>
