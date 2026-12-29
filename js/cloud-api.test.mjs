@@ -28,7 +28,10 @@ function createFetchStub(body = { state: { students: [], history: [] }, version:
 test('cloud client sends bearer token but never stores student data locally', async () => {
   const storage = createStorage();
   const fetch = createFetchStub();
-  const client = createCloudApi({ baseUrl: 'https://api.example', fetch, storage });
+  const client = createCloudApi({
+    baseUrl: 'https://api.example', fetch, storage,
+    now: () => new Date('2026-10-02T00:00:00.000Z'),
+  });
   await client.setSession({ token: 'session-token', expiresAt: '2026-10-31T00:00:00.000Z' });
   await client.getState();
 

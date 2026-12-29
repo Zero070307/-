@@ -536,6 +536,73 @@ button.history-card-header:hover { background: var(--soft); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* 课时账本 */
+.feature { --credit: #12634e; --credit-bg: #e2f4ed; --debit: #904426; --debit-bg: #fff0e7; }
+@media (prefers-color-scheme: dark) {
+  .feature { --credit: #93e5c9; --credit-bg: #153e37; --debit: #ffc39f; --debit-bg: #4d332c; }
+}
+.tabs { box-shadow: none; flex-wrap: wrap; row-gap: 0; }
+.tabs .tab-btn { white-space: nowrap; transition: none; }
+.feature-title, .balance-preview, .balances {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.feature-title { margin: 24px 0 18px; }
+.feature-title h2 { font-size: clamp(1.6rem,3.4vw,2.25rem); line-height: 1.22; }
+.feature-title p, .entry small { display:block; font-size: .925rem; color: var(--text-muted); }
+.feature-title p { margin-top: 6px; }
+.ledger-filters { display:grid; grid-template-columns: 1.4fr 1.2fr 1fr 1fr auto; gap:9px; margin-bottom:16px; }
+.ledger-filters input, .ledger-filters select {
+  background:var(--surface); color:var(--text); font-size:1rem; padding:8px 12px;
+  min-height:44px; min-width:0; border:1px solid var(--control-border); border-radius:10px;
+}
+.paper { border:1px solid var(--border); border-radius:18px; background:var(--surface); overflow:hidden; }
+.entry { padding:17px 22px; display:grid; align-items:center; gap:16px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.entry { grid-template-columns: minmax(115px,1fr) minmax(130px,1.4fr) minmax(130px,1.15fr) 100px 110px; }
+.entry+.entry { border-top:1px solid var(--border); }
+.entry small { margin-top:3px; }
+.entry strong { font-weight:650; font-size:1.05rem; }
+.entry > :last-child { text-align:right; }
+.entry .amount { justify-self:end; font-size:1rem; border-radius:9px; padding:5px 10px; font-weight:650; color:var(--primary); background:var(--primary-light); }
+.amount.credit { background:var(--credit-bg); color:var(--credit); }
+.amount.debit { background:var(--debit-bg); color:var(--debit); }
+
+.balances, .balance-preview { padding:13px 16px; border-radius:12px; background:var(--primary-light); color:var(--primary); }
+.balances { margin-bottom:12px; justify-content:flex-start; overflow-wrap:anywhere; }
+.more-lines { margin:14px auto; display:block; }
+.balance-preview.invalid { color:var(--danger); }
+.form-group input, .form-group select { min-width:0; max-width:100%; }
+@media(max-width:850px) {
+  .tabs { justify-content:space-between; column-gap:0; }
+  .tabs .tab-btn { padding-inline:5px; }
+  .entry { grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:15px; }
+  .entry .person { grid-row:1; grid-column:1; }
+  .entry .amount { grid-row:1; grid-column:2; }
+  .entry .event { grid-column:1; grid-row:2; }
+  .entry .balance { grid-column:2; grid-row:2; }
+  .entry time { grid-column:1/-1; grid-row:3; font-size:.875rem; color:var(--text-muted); }
+  .entry time small { display:inline; margin-left:7px; font-size:inherit; }
+  .ledger-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ledger-filters input { grid-column:1/-1; }
+}
+@media(max-width:520px) {
+  .tabs .tab-btn { font-size:clamp(.81rem,3.7vw,.94rem); padding-inline:2px; }
+  .feature-title { margin-top:14px; }
+  .feature-title h2 { font-size:1.45rem; }
+  .feature-title p { font-size:.86rem; }
+  .feature-title .btn { padding-inline:10px; }
+  .entry { padding:13px; }
+  .app-header { align-items:center; }
+  .studio-mark { flex-basis:36px; height:36px; }
+  .studio-brand { gap:7px; }
+  #cloudStatus { font-size:.79rem; }
+  .header-actions { gap:5px; }
+  .header-actions .btn { padding-inline:8px; font-size:.87rem; }
+}
+@media(max-width:359px) {
+  .studio-mark { display:none; }
+  .header-actions .btn { padding-inline:6px; }
+  .app-header { column-gap:5px; padding-inline:10px; }
+}
 </style>
 </head>
 <body>
@@ -562,6 +629,7 @@ button.history-card-header:hover { background: var(--soft); }
     <button class="tab-btn active" aria-current="page" onclick="switchTab('students')">学员管理</button>
     <button class="tab-btn" onclick="switchTab('history')">签到记录</button>
     <button class="tab-btn" onclick="switchTab('archive')">学员档案</button>
+    <button class="tab-btn" onclick="switchTab('ledger')">课时明细</button>
   </nav>
   <section class="studio-ledger" aria-label="画室概览">
   <div class="ledger-heading">
@@ -641,8 +709,42 @@ button.history-card-header:hover { background: var(--soft); }
       <p>暂无学员档案</p>
     </div>
   </div>
+  <section id="ledgerPanel" class="feature" hidden>
+    <div class="feature-title">
+      <div><h2>课时变动明细</h2><p id="ledgerSummary"></p></div>
+      <button class="btn btn-primary" id="adjustButton" onclick="openAdjustment()">调整课时</button>
+    </div>
+    <div class="ledger-filters">
+      <input type="search" id="ledgerSearch" placeholder="搜索姓名、学号或班级" aria-label="搜索课时明细" oninput="renderMovements()">
+      <select id="ledgerStudent" aria-label="按学员筛选" onchange="renderMovements()"></select>
+      <select id="ledgerCourse" aria-label="按课程筛选" onchange="renderMovements()"></select>
+      <select id="ledgerKind" aria-label="按变动类型筛选" onchange="renderMovements()">
+        <option value="">全部变动</option><option>初始课时</option><option>签到扣课</option><option>批量签到</option><option>签到退回</option><option>续课</option><option>赠课</option><option>手动调整</option>
+      </select>
+      <button class="btn btn-outline" onclick="showLedger()">重置筛选</button>
+    </div>
+    <div id="ledgerBalance" class="balances" hidden></div>
+    <div id="movementList" class="paper"></div>
+    <button class="btn btn-outline more-lines" id="moreLines" onclick="renderMovements(visibleMovements + 40)" hidden>查看更多</button>
+  </section>
 </main>
 
+<div class="modal-overlay" id="adjustModal">
+  <form class="modal" onsubmit="event.preventDefault();saveAdjustment()">
+    <div class="modal-header"><h2>调整课时</h2><button type="button" class="modal-close" onclick="closeModal('adjustModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label for="adjustStudent">学员</label><select id="adjustStudent" required onchange="adjustCourses()"></select></div>
+      <div class="form-row">
+        <div class="form-group"><label for="adjustCourse">课程</label><select id="adjustCourse" required onchange="previewBalance()"></select></div>
+        <div class="form-group"><label for="adjustKind">变动原因</label><select id="adjustKind" onchange="previewBalance()"><option>续课</option><option>赠课</option><option>补加课时</option><option>扣减课时</option></select></div>
+      </div>
+      <div class="form-group"><label for="adjustHours">变动课时数</label><input id="adjustHours" type="number" inputmode="numeric" min="1" max="2147483647" step="1" required placeholder="填写正整数" oninput="previewBalance()"></div>
+      <div class="form-group"><label for="adjustNote">备注（选填）</label><input id="adjustNote" maxlength="120" placeholder="例如，补上次漏记的一节课"></div>
+      <p class="balance-preview" id="adjustPreview" role="status"></p>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal('adjustModal')">取消</button><button class="btn btn-primary" id="adjustSave">确认调整</button></div>
+  </form>
+</div>
 <!-- ===== Student Form Modal ===== -->
 <div class="modal-overlay" id="studentModal">
   <div class="modal">
@@ -832,8 +934,9 @@ button.history-card-header:hover { background: var(--soft); }
     <div class="modal-body" id="helpContent" style="font-size:.9rem">
       <p>使用原来的账号和口令登录。在同一个浏览器里，登录会保留 30 天，主动退出后需要重新登录。</p>
       <p style="margin-top:12px">新增学员、签到或修改资料后，等顶部显示「已同步到云端」再关闭页面。保存失败时，可以从「更多」导出这次的修改。</p>
-      <p style="margin-top:12px">误删或误改时，打开「更多 → 数据恢复」，按时间选择恢复点。恢复会把学员和签到一起退回到选中的时间，当前版本也会留下恢复点。</p>
-      <p style="margin-top:12px">导出会下载 JSON 备份。导入完整备份会替换当前学员和签到记录。</p>
+      <p style="margin-top:12px">在「课时明细」里可按学员、课程和原因筛选。点击「调整课时」可续课、赠课、补加或扣减。初始课时是启用明细或入班时的余额。此前的签到仍可在「签到记录」查看。</p>
+      <p style="margin-top:12px">误删或误改时，打开「更多 → 数据恢复」，按时间选择恢复点。恢复会把学员、签到和课时明细一起退回到选中的时间，当前版本也会留下恢复点。</p>
+      <p style="margin-top:12px">导出会下载 JSON 备份。导入完整备份会替换当前学员、签到和课时明细。导入旧备份或恢复到启用明细之前，会按当时的余额重新建立明细。</p>
     </div>
     <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('helpModal')">知道了</button></div>
   </div>
@@ -879,6 +982,11 @@ button.history-card-header:hover { background: var(--soft); }
 const DEFAULT_COURSES = ['常规课', '集训课'];
 const CLOUD_API_URL = 'https://medzjdlcofcqexrvjhpj.supabase.co/functions/v1/api';
 let students = [];
+let previousStudents = [];
+let movements = [];
+let currentTab = 'students';
+let visibleMovements = 40;
+const byId = id => document.getElementById(id);
 let history = [];
 let cloudApi = null;
 let cloudVersion = null;
@@ -902,11 +1010,11 @@ window.addEventListener('beforeunload', event => {
 });
 
 // Generate student number: YYMMDD-NN based on creation date
-function generateStudentNo(createdAt) {
+function generateStudentNo(createdAt, existing = students.concat(movements)) {
   const d = new Date(createdAt);
   const yymmdd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
   let highest = 0n;
-  for (const {studentNo} of students) {
+  for (const {studentNo} of existing) {
     const parts = /^(\d{6})-(\d+)$/.exec(studentNo);
     if (parts?.[1] !== yymmdd) continue;
     const sequence = BigInt(parts[2]);
@@ -933,26 +1041,29 @@ function setCloudStatus(text, type = 'info') {
   element.dataset.type = type;
 }
 
-function persistCloudState(reason) {
+function persistCloudState(reason, kind, note) {
   if (!canEdit()) return;
-  const state = structuredClone({ students, history });
+  if (kind) recordChanges(kind, note);
+  const state = structuredClone({ students, history, movements });
+  previousStudents = state.students;
+  if (currentTab === 'ledger') setupLedger();
   pendingSaves++;
   setCloudStatus('正在保存…');
   cloudSaveChain = cloudSaveChain.then(async () => {
     try {
       if (saveFailed) return;
-      const counts = {students: state.students.length, history: state.history.length};
+      const counts = {students: state.students.length, history: state.history.length, movements: state.movements.length};
       if (reason !== '导入备份') {
         const removedStudents = savedCounts.students - counts.students;
         const removedRecords = savedCounts.history - counts.history;
         const allowedStudentRemoval = reason === '删除学员' ? 1 : 0;
         const allowedRecordRemoval = reason.startsWith('删除签到') ? 1 : 0;
-        if (removedStudents > allowedStudentRemoval ||
+        if (counts.movements < savedCounts.movements || removedStudents > allowedStudentRemoval ||
             (reason !== '清空签到' && removedRecords > allowedRecordRemoval)) {
           throw new Error('检测到意外的数据减少，已阻止覆盖云端数据');
         }
       }
-      readBackup(state);
+      validateState(state);
       const result = await cloudApi.saveState(state, reason, cloudVersion);
       if (!Number.isSafeInteger(result?.version) || result.version !== cloudVersion + 1) {
         throw new Error('云端未返回有效的保存结果');
@@ -977,7 +1088,8 @@ function readCloudState(result) {
     throw new Error('云端返回的数据不完整，请刷新重试');
   }
   try {
-    return readBackup(result.state);
+    validateState(result.state);
+    return result.state;
   } catch {
     throw new Error('云端数据格式异常，请刷新重试');
   }
@@ -991,16 +1103,169 @@ function renderState() {
   renderHistory();
   renderArchive();
   updateStats();
+  if (currentTab === 'ledger') setupLedger();
 }
 
 async function loadCloudState() {
   cloudVersion = null;
   const result = await cloudApi.getState();
-  ({students, history} = readCloudState(result));
+  ({students, history, movements} = readCloudState(result));
+  previousStudents = structuredClone(students);
   renderState();
   cloudVersion = result.version;
-  savedCounts = {students: students.length, history: history.length};
+  savedCounts = {students: students.length, history: history.length, movements: movements.length};
   setCloudStatus('已同步到云端', 'success');
+}
+
+function movement(student, course, before, after, kind, note = '', time = new Date().toISOString()) {
+  return {id:generateId(),studentId:student.id,studentName:student.name,studentNo:student.studentNo || '',
+    className:student.className,course,before,after,kind,note,time};
+}
+
+function openingBalances(list, note) {
+  return list.flatMap(student => student.courses.map(course =>
+    movement(student,course.type,0,course.hours,'初始课时',note)));
+}
+
+function recordChanges(kind, note = '') {
+  const prior = new Map(previousStudents.map(student => [student.id,student]));
+  for (const student of students) {
+    const previous = prior.get(student.id);
+    for (const course of student.courses) {
+      const before = previous?.courses.find(c => c.type === course.type)?.hours || 0;
+      if (before === course.hours) continue;
+      movements.push(movement(student,course.type,before,course.hours,previous ? kind : '初始课时',previous ? note : '入班登记'));
+    }
+  }
+}
+
+function validateState(state) {
+  readBackup(state);
+  if (!Array.isArray(state.movements) || !state.students.every(s => Array.isArray(s.courses))) throw new Error();
+  const unique = list => new Set(list.map(item => item.id)).size === list.length;
+  const balances = new Map();
+  const hours = n => Number.isInteger(n) && n >= 0 && n <= 2147483647;
+  for (const item of state.movements) {
+    if (!item || ![item.id,item.studentId,item.studentName,item.course,item.kind,item.time].every(v=>typeof v==='string' && v.length) ||
+        ![item.studentNo,item.className,item.note].every(v=>typeof v==='string') ||
+        !hours(item.before) || !hours(item.after) || !Number.isFinite(Date.parse(item.time))) throw new Error();
+    const key = JSON.stringify([item.studentId,item.course]);
+    if ((balances.get(key) ?? 0) !== item.before) throw new Error();
+    balances.set(key,item.after);
+  }
+  if (!unique(state.movements)) throw new Error();
+  for (const student of state.students) {
+    for (const course of student.courses) {
+      if ((balances.get(JSON.stringify([student.id,course.type])) ?? 0) !== course.hours) throw new Error();
+    }
+  }
+}
+
+function studentLabel(s) {
+  return [s.name,s.className,s.studentNo || s.id].filter(Boolean).join(' · ');
+}
+function setupLedger() {
+  const selected = byId('ledgerStudent').value;
+  const subject = byId('ledgerCourse').value;
+  const options = new Map(students.map(s => [s.id,studentLabel(s)]));
+  for (const entry of movements) {
+    if (!options.has(entry.studentId)) options.set(entry.studentId,entry.studentName + ' · 已删除 · ' + (entry.studentNo || entry.studentId));
+  }
+  byId('ledgerStudent').replaceChildren(new Option('全部学员',''),...[...options].map(([id,label])=>new Option(label,id)));
+  byId('ledgerStudent').value = options.has(selected) ? selected : '';
+  const types = new Set([...DEFAULT_COURSES,...movements.map(item=>item.course)]);
+  byId('ledgerCourse').replaceChildren(new Option('全部课程',''),...[...types].map(type=>new Option(type,type)));
+  byId('ledgerCourse').value = types.has(subject) ? subject : '';
+  renderMovements();
+}
+function showLedger(studentId='') {
+  byId('ledgerSearch').value = '';
+  byId('ledgerKind').value = '';
+  byId('ledgerCourse').value = '';
+  switchTab('ledger');
+  byId('ledgerStudent').value = studentId;
+  renderMovements();
+  window.scrollTo(0,0);
+}
+function renderMovements(limit=40) {
+  visibleMovements = limit;
+  const id = byId('ledgerStudent').value;
+  const course = byId('ledgerCourse').value;
+  const kind = byId('ledgerKind').value;
+  const search = byId('ledgerSearch').value.trim().toLowerCase();
+  const names = new Map(students.map(s=>[s.id,studentLabel(s)]));
+  const matches = movements.filter(m => (!id || m.studentId===id) && (!course || m.course===course) &&
+    (!kind || m.kind===kind) && [names.get(m.studentId),m.studentName,m.studentNo,m.className].join(' ').toLowerCase().includes(search)
+  ).reverse().sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+  byId('ledgerSummary').textContent = '共 ' + matches.length + ' 笔 · 最近变动在前';
+  const student = students.find(s=>s.id===id);
+  byId('adjustButton').disabled = !students.length || Boolean(id && !student);
+  const balance = byId('ledgerBalance');
+  balance.hidden = !student;
+  balance.textContent = student ? student.name + ' 当前余额　' + student.courses.map(c=>c.type+' '+c.hours+' 课时').join('　') : '';
+  byId('movementList').innerHTML = matches.slice(0,limit).map(m => {
+    const delta = m.after-m.before;
+    const [day,time] = formatDateTime(m.time).split(' ');
+    return `<article class="entry">
+      <time>${day}<small>${time}</small></time>
+      <div class="person"><strong>${escHtml(m.studentName)}</strong><small>${escHtml(m.className)} · ${escHtml(m.studentNo || m.studentId)}</small></div>
+      <div class="event">${escHtml(m.course)} · ${escHtml(m.kind)}${m.note ? '<small>'+escHtml(m.note)+'</small>' : ''}</div>
+      <span class="amount ${delta>0?'credit':delta<0?'debit':''}">${delta>0?'+':''}${delta} 课时</span>
+      <div class="balance"><strong>${m.before} → ${m.after}</strong><small>变动前后</small></div>
+    </article>`;
+  }).join('') || '<p class="empty-state">暂时没有符合条件的变动记录</p>';
+  byId('moreLines').hidden = matches.length <= limit;
+}
+function openAdjustment() {
+  if (!canEdit()) return;
+  byId('adjustStudent').replaceChildren(new Option('请选择学员',''),...students.map(s=>new Option(studentLabel(s),s.id)));
+  byId('adjustStudent').value = byId('ledgerStudent').value;
+  byId('adjustKind').value = '续课';
+  byId('adjustNote').value = '';
+  byId('adjustHours').value = '';
+  adjustCourses();
+  openModal('adjustModal');
+}
+function adjustCourses() {
+  const student = students.find(s=>s.id===byId('adjustStudent').value);
+  const types = new Set([...(student?.courses || []).map(c=>c.type),...DEFAULT_COURSES]);
+  byId('adjustCourse').replaceChildren(...[...types].map(type=>new Option(type,type)));
+  const filter = byId('ledgerCourse').value;
+  if (types.has(filter)) byId('adjustCourse').value = filter;
+  previewBalance();
+}
+function previewBalance() {
+  const student = students.find(s=>s.id===byId('adjustStudent').value);
+  const type = byId('adjustCourse').value;
+  const course = student?.courses.find(c=>c.type===type);
+  const amount = byId('adjustHours').valueAsNumber;
+  const before = course?.hours || 0;
+  const kind = byId('adjustKind').value;
+  const after = before + (kind==='扣减课时' ? -amount : amount);
+  const outOfRange = after<0 || after>2147483647;
+  const valid = student && Number.isInteger(amount) && amount>0 && !outOfRange;
+  byId('adjustSave').disabled = !valid;
+  byId('adjustPreview').classList.toggle('invalid',outOfRange);
+  byId('adjustPreview').textContent = !student ? '请先选择学员' : outOfRange ?
+    (after<0 ? '剩余课时不足，最多可扣减 '+before+' 课时' : '调整后课时超出上限') :
+    valid ? type+'　'+before+' → '+after+' 课时' : '当前剩余 '+before+' 课时，请填写正整数';
+  return valid ? {student,type,course,kind,after} : null;
+}
+function saveAdjustment() {
+  if (!canEdit() || byId('adjustSave').disabled) return;
+  const result = previewBalance();
+  if (!result) return;
+  const {student,type,course,kind,after} = result;
+  if (course) course.hours = after;
+  else student.courses.push({type,hours:after});
+  const manual = ['补加课时','扣减课时'].includes(kind);
+  const note = [manual ? kind : '',byId('adjustNote').value.trim()].filter(Boolean).join(' · ');
+  persistCloudState(kind,manual?'手动调整':kind,note);
+  byId('adjustSave').disabled = true;
+  closeModal('adjustModal');
+  renderStudents();
+  showLedger(student.id);
+  showToast('正在保存，'+type+'剩余 '+after+' 课时');
 }
 
 /* TESTABLE_LOGIC_START */
@@ -1100,7 +1365,11 @@ function closeModal(id) {
 function switchTab(tab) {
   const tabs = document.querySelectorAll('.tab-btn');
   const pages = {students:['学员管理','查看班级和剩余课时，完成日常签到。'],history:['签到记录','按学员查看签到和结课记录。'],archive:['学员档案','查阅学员资料和历次归档。']};
+  pages.ledger = ['课时明细',''];
   if (!Object.hasOwn(pages, tab)) return;
+  currentTab = tab;
+  byId('ledgerPanel').hidden = tab !== 'ledger';
+  document.querySelector('.studio-ledger').hidden = tab === 'ledger';
   const current = Object.keys(pages).indexOf(tab);
   tabs.forEach((button, index) => {
     button.classList.toggle('active', index === current);
@@ -1118,6 +1387,12 @@ function switchTab(tab) {
   [tbStudents, tbHistory].forEach(e => e.style.display = 'none');
   [twStudents, twHistory, twArchive].forEach(e => e.style.display = 'none');
 
+  if (tab === 'ledger') {
+    byId('historySubTabs').style.display = 'none';
+    byId('archiveSubTabs').style.display = 'none';
+    setupLedger();
+    return;
+  }
   if (tab === 'students') {
     tabs[0].classList.add('active');
     tbStudents.style.display = 'flex';
@@ -1213,6 +1488,7 @@ function renderStudents() {
                 <td>
                   <div class="action-btns">
                     <button class="btn btn-success btn-sm" onclick="openSigninModal(${jsArgument(s.id)})" ${totalHours <= 0 ? 'disabled' : ''}>签到</button>
+                    <button class="btn btn-outline btn-sm" onclick="showLedger(${jsArgument(s.id)})">明细</button>
                     <button class="btn btn-outline btn-sm" onclick="openEditStudentModal(${jsArgument(s.id)})">编辑</button>
                     <button class="btn btn-danger btn-sm" onclick="deleteStudent(${jsArgument(s.id)})">删除</button>
                   </div>
@@ -1526,8 +1802,8 @@ function saveStudent() {
   const name = document.getElementById('studentName').value.trim();
   const phone = document.getElementById('studentPhone').value.trim();
   const className = normalizeClassName(document.getElementById('studentClass').value);
-  const normalHours = Number(document.getElementById('studentNormalHours').value);
-  const trainingHours = Number(document.getElementById('studentTrainingHours').value);
+  const normalHours = document.getElementById('studentNormalHours').valueAsNumber;
+  const trainingHours = document.getElementById('studentTrainingHours').valueAsNumber;
   const note = document.getElementById('studentNote').value.trim();
 
   if (!name) { showToast('请输入学员姓名', 'error'); return; }
@@ -1569,7 +1845,7 @@ function saveStudent() {
     showToast('学员添加成功 🎉', 'success');
   }
 
-  persistCloudState('更新学员资料');
+  persistCloudState('更新学员资料', '手动调整', editId ? '编辑学员资料' : '入班登记');
   closeModal('studentModal');
   populateFilters();
   renderStudents();
@@ -1579,7 +1855,7 @@ function deleteStudent(id) {
   if (!canEdit()) return;
   const s = students.find(st => st.id === id);
   if (!s) return;
-  if (!confirm(`确定删除学员「${s.name}」吗？已有签到记录会保留。可通过数据恢复找回删除前的版本。`)) return;
+  if (!confirm(`确定删除学员「${s.name}」吗？已有签到记录和课时明细会保留。可通过数据恢复找回删除前的版本。`)) return;
 
   students = students.filter(st => st.id !== id);
   persistCloudState('删除学员');
@@ -1673,7 +1949,7 @@ function confirmSignin() {
   };
   history.push(record);
 
-  persistCloudState('学员签到');
+  persistCloudState('学员签到', '签到扣课', note);
   closeModal('signinModal');
   signinTargetId = null;
   renderStudents();
@@ -1850,7 +2126,7 @@ function confirmBatchSignin() {
   if (!signedCount) { showToast('没有可签到的学员', 'error'); return; }
   students = result.students;
   history = result.history;
-  persistCloudState('批量签到');
+  persistCloudState('批量签到', '批量签到');
   closeModal('batchSigninModal');
   renderStudents();
   renderHistory();
@@ -1893,7 +2169,7 @@ function commitHistoryDeletion(restoreHours) {
   ({students, history} = result.state);
   deleteRecordId = null;
   closeModal('deleteRecordModal');
-  persistCloudState(result.restored ? '删除签到并退回课时' : '删除签到');
+  persistCloudState(result.restored ? '删除签到并退回课时' : '删除签到', result.restored ? '签到退回' : null, '删除签到并退回课时');
   buildArchiveTabs();
   renderHistory();
   renderStudents();
@@ -1925,7 +2201,7 @@ function escHtml(str) {
 
 // ==================== Export / Import ====================
 function exportData() {
-  const data = { students, history, exportedAt: new Date().toISOString() };
+  const data = { students, history, movements, studioFormat: 3, exportedAt: new Date().toISOString() };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1953,7 +2229,7 @@ function readBackup(data) {
     (Array.isArray(s.courses)
       ? s.courses.every(c => c && text(c.type) && c.type.trim() && hours(c.hours)) &&
         new Set(s.courses.map(c => c.type)).size === s.courses.length
-      : s.courses == null && optionalText(s.course) && (s.hours == null || hours(s.hours)))) ||
+      : s.courses == null && text(s.course) && s.course.trim() && hours(s.hours))) ||
     !records.every(h => h && id(h.id) && id(h.studentId) && text(h.studentName) && text(h.className) &&
       text(h.course) && date(h.time) && integer(h.remainHours) && optionalText(h.note) && optionalText(h.archiveName)) ||
     !uniqueIds(data.students) || !uniqueIds(records)) throw new Error();
@@ -1968,24 +2244,25 @@ function importData(event) {
   reader.onload = function(e) {
     if (!canEdit()) return;
     try {
-      const data = readBackup(JSON.parse(e.target.result));
-
-      const action = confirm(
-        `即将导入：\n• ${data.students.length} 名学员\n• ${data.history.length} 条签到记录\n\n点击"确定"覆盖当前数据\n点击"取消"放弃导入`
-      );
-
-      if (!action) return;
-
-      students = data.students.map(student => ({
+      const raw = JSON.parse(e.target.result);
+      const data = readBackup(raw);
+      const legacy = !('studioFormat' in raw) && !('movements' in raw) && !('lessons' in raw);
+      if (!legacy && ![2,3].includes(raw.studioFormat)) throw new Error();
+      data.students = data.students.map(student => ({
         ...student,
         createdAt: student.createdAt || new Date().toISOString(),
-        courses: student.courses || (student.course && student.hours > 0
-          ? [{type:student.course, hours:student.hours}] : [])
+        courses: student.courses || [{type:student.course, hours:student.hours}]
       }));
-      for (const student of students) {
-        if (!student.studentNo) student.studentNo = generateStudentNo(student.createdAt);
+      const existing = data.students.concat(Array.isArray(raw.movements) ? raw.movements : []);
+      for (const student of data.students) {
+        if (!student.studentNo) student.studentNo = generateStudentNo(student.createdAt, existing);
       }
-      history = data.history;
+      data.movements = legacy ? openingBalances(data.students,'旧备份导入余额') : raw.movements;
+      validateState(data);
+      const message = legacy ? '旧备份没有明细，将按备份余额重新建立明细。' : '包含 ' + data.movements.length + ' 笔课时明细。';
+      if (!confirm('即将导入 ' + data.students.length + ' 名学员、' + data.history.length + ' 条签到。\n' +
+        message + '\n确定覆盖当前学员、签到和课时明细吗？')) return;
+      ({students,history,movements} = data);
       persistCloudState('导入备份');
       renderState();
       showToast(`已载入 ${students.length} 名学员，正在保存`);
@@ -2047,6 +2324,11 @@ async function logoutCloud() {
   cloudBusy = false;
   students = [];
   history = [];
+  previousStudents = [];
+  movements = [];
+  for (const id of ['ledgerSearch','ledgerKind','ledgerCourse','adjustNote','adjustHours']) byId(id).value = '';
+  for (const id of ['adjustStudent','adjustCourse','adjustPreview']) byId(id).replaceChildren();
+  setupLedger();
   cloudVersion = null;
   savedCounts = null;
   for (const id of ['searchInput', 'searchHistory']) document.getElementById(id).value = '';
@@ -2081,7 +2363,7 @@ async function openRecoveryModal() {
 
 async function restoreCloudSnapshot(id) {
   if (!canEdit()) return;
-  if (!confirm('确定恢复到这个时间点？学员和签到会一起恢复，当前版本也会先保存为恢复点。')) return;
+  if (!confirm('确定恢复到这个时间点？学员、签到和课时明细会一起恢复。旧版本会按当时余额重新建立明细，当前版本也会先保存为恢复点。')) return;
   cloudBusy = true;
   let restoreRequested = false;
   try {
